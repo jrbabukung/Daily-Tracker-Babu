@@ -508,13 +508,13 @@ nav{
         <div class="label">Average pace &amp; heart rate <span class="opt">optional</span></div>
         <div class="metrics">
           <label class="mfield" title="Average pace (min:sec per km)">
-            <input type="number" id="paceM" min="0" max="30" placeholder="5" inputmode="numeric" aria-label="Average pace, minutes">
+            <input type="text" id="paceM" maxlength="2" placeholder="5" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Average pace, minutes">
             <b>:</b>
-            <input type="number" id="paceS" min="0" max="59" placeholder="30" inputmode="numeric" aria-label="Average pace, seconds">
+            <input type="text" id="paceS" maxlength="2" placeholder="30" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Average pace, seconds">
             <span>/km</span>
           </label>
           <label class="mfield" title="Average heart rate">
-            <input type="number" id="hr" min="30" max="240" placeholder="150" inputmode="numeric" aria-label="Average heart rate in bpm" class="hr">
+            <input type="text" id="hr" maxlength="3" placeholder="150" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Average heart rate in bpm" class="hr">
             <span>bpm</span>
           </label>
         </div>
@@ -780,7 +780,33 @@ $$(".step").forEach(b=>b.onclick=()=>{
 });
 $("#km").oninput=()=>{$("#runErr").classList.remove("show");updateSummaries();};
 ["#paceM","#paceS"].forEach(id=>$(id).addEventListener("input",()=>{$("#paceErr").classList.remove("show");updateSummaries();}));
-$("#paceM").addEventListener("input",e=>{if(e.target.value.length>=2)$("#paceS").focus();});
+// digits only, max length enforced (also strips pasted text)
+["#paceM","#paceS","#hr"].forEach(id=>$(id).addEventListener("input",e=>{
+  const el=e.target,max=+el.maxLength,clean=el.value.replace(/\D/g,"").slice(0,max);
+  if(el.value!==clean)el.value=clean;
+}));
+const caretEnd=el=>{el.focus();const n=el.value.length;try{el.setSelectionRange(n,n);}catch(_){}};
+const caretStart=el=>{el.focus();try{el.setSelectionRange(0,0);}catch(_){}};
+// minutes: jump to seconds after 2 digits, or when ":" / "." / → at the end
+$("#paceM").addEventListener("input",e=>{if(e.target.value.length>=2&&e.inputType!=="deleteContentBackward"){const s=$("#paceS");s.focus();s.select();}});
+$("#paceM").addEventListener("keydown",e=>{
+  const el=e.target,atEnd=el.selectionStart===el.value.length&&el.selectionEnd===el.value.length;
+  if(e.key===":"||e.key==="."||e.key===" "){e.preventDefault();$("#paceS").focus();$("#paceS").select();}
+  else if(e.key==="ArrowRight"&&atEnd){e.preventDefault();caretStart($("#paceS"));}
+});
+// seconds: Backspace / ← at the start jumps back over ":" into minutes
+$("#paceS").addEventListener("keydown",e=>{
+  const el=e.target,atStart=el.selectionStart===0&&el.selectionEnd===0;
+  if(e.key==="Backspace"&&atStart){
+    e.preventDefault();const m=$("#paceM");caretEnd(m);
+    if(el.value==="")m.value=m.value.slice(0,-1); // empty seconds: keep deleting into minutes
+    updateSummaries();
+  }else if(e.key==="ArrowLeft"&&atStart){e.preventDefault();caretEnd($("#paceM"));}
+});
+// Android keyboards sometimes don't send Backspace keydown on an empty field
+$("#paceS").addEventListener("beforeinput",e=>{
+  if(e.inputType==="deleteContentBackward"&&e.target.value===""){e.preventDefault();const m=$("#paceM");caretEnd(m);m.value=m.value.slice(0,-1);updateSummaries();}
+});
 $("#paceS").addEventListener("blur",e=>{if(e.target.value!==""&&+e.target.value>=0&&+e.target.value<=59)e.target.value=pad(+e.target.value);});
 $("#hr").addEventListener("input",()=>$("#hrErr").classList.remove("show"));
 
