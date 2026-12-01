@@ -199,8 +199,14 @@ header{
 .metrics{display:grid;grid-template-columns:1.2fr 1fr;gap:9px;}
 .mfield{display:flex;align-items:baseline;justify-content:center;gap:3px;border:1px solid var(--line);border-radius:16px;background:var(--glass);padding:8px 10px;transition:border-color .2s;cursor:text;}
 .mfield:focus-within{border-color:var(--rose);}
-.mfield input{width:2.4ch;text-align:center;border:none;background:transparent;color:var(--text);outline:none;font-family:var(--ff-display);font-weight:600;font-size:27px;padding:2px 0;-moz-appearance:textfield;}
-.mfield input.hr{width:3.6ch;}
+/* .mfield input[type=text] beats the generic input[type=text] rule further down */
+.mfield input[type=text]{
+  width:2.3ch;min-width:0;flex:none;text-align:center;border:none;border-radius:0;background:transparent;box-shadow:none;
+  color:var(--text);outline:none;font-family:var(--ff-display);font-weight:600;font-size:27px;line-height:1.2;padding:2px 0;
+  font-variant-numeric:lining-nums tabular-nums;
+}
+.mfield input[type=text]:focus{border:none;}
+.mfield input[type=text].hr{width:3.3ch;}
 .mfield input::placeholder{color:var(--faint);}
 .mfield input::-webkit-outer-spin-button,.mfield input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
 .mfield b{font-family:var(--ff-display);font-size:24px;color:var(--faint);font-weight:600;}
