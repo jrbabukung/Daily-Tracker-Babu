@@ -209,7 +209,7 @@ header{
 .type.on::after{content:"✓";position:absolute;top:9px;right:11px;font-size:12px;font-weight:800;color:var(--c);}
 
 /* food tiles */
-.foods{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;}
+.foods{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;}
 .food{
   border:1px solid var(--line);background:transparent;border-radius:18px;padding:15px 6px 13px;cursor:pointer;
   display:flex;flex-direction:column;align-items:center;gap:7px;transition:.2s;position:relative;
@@ -269,7 +269,7 @@ textarea::placeholder,input::placeholder{color:var(--faint);}
 .btn-primary:hover{filter:brightness(1.05);}
 .btn-ghost{background:var(--glass-2);color:var(--text);border:1px solid var(--line);}
 .btn-danger{background:transparent;color:var(--bad);border:1px solid color-mix(in srgb,var(--bad) 45%,transparent);}
-.btn-danger.confirm{background:var(--bad);color:#fff;}
+.btn-danger.confirm,.btn-sq.confirm{background:var(--bad);color:#fff;border-color:transparent;}
 .btn-sq{width:54px;padding:0;flex:none;}
 .btn-sq svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
 
@@ -314,7 +314,7 @@ textarea::placeholder,input::placeholder{color:var(--faint);}
 .bar-row .bv b{color:var(--text);}
 .empty{font-size:13.5px;color:var(--faint);padding:6px 0 2px;}
 
-.food-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;}
+.food-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;}
 .fs{border:1px solid var(--line);border-radius:16px;padding:13px 10px;text-align:center;}
 .fs .e{font-size:22px;}
 .fs b{display:block;font-family:var(--ff-display);font-size:28px;font-weight:600;line-height:1.1;margin-top:4px;}
@@ -495,11 +495,12 @@ nav{
 
     <!-- Food -->
     <div class="card">
-      <h2 class="sec-title">Food <small>Tap whatever applies today</small></h2>
+      <h2 class="sec-title">Food &amp; spending <small>Tap whatever applies today</small></h2>
       <div class="foods">
         <button class="food" data-k="eat_fried_food" aria-pressed="false"><span class="e">🍟</span><span class="f">Fried food</span></button>
-        <button class="food" data-k="eat_sweet_dessert" aria-pressed="false"><span class="e">🍰</span><span class="f">Dessert</span></button>
+        <button class="food" data-k="soft_drink" aria-pressed="false"><span class="e">🥤</span><span class="f">Soft drink</span></button>
         <button class="food" data-k="skip_dinner" aria-pressed="false"><span class="e">🌙</span><span class="f">Skipped dinner</span></button>
+        <button class="food" data-k="spend_under_200" aria-pressed="false"><span class="e">💰</span><span class="f">Spent under ฿200</span></button>
       </div>
     </div>
 
@@ -582,11 +583,12 @@ nav{
     </div>
 
     <div class="card">
-      <h2 class="sec-title">Food</h2>
+      <h2 class="sec-title">Food &amp; spending</h2>
       <div class="food-stats">
         <div class="fs"><div class="e">🍟</div><b id="sFried">0</b><span>fried food days</span></div>
-        <div class="fs"><div class="e">🍰</div><b id="sSweet">0</b><span>dessert days</span></div>
+        <div class="fs"><div class="e">🥤</div><b id="sSoft">0</b><span>soft drink days</span></div>
         <div class="fs"><div class="e">🌙</div><b id="sDinner">0</b><span>skipped dinner</span></div>
+        <div class="fs"><div class="e">💰</div><b id="sMoney">0</b><span>days under ฿200</span></div>
       </div>
     </div>
 
@@ -653,7 +655,7 @@ nav{
     <div class="sub">Paste your Google Apps Script web app URL to sync with Google Sheets. Leave it blank to keep data on this device only.</div>
     <input type="text" id="apiUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false">
     <div class="hint" id="setStatus" style="margin-top:8px;">Not connected. Data stays on this device.</div>
-    <div class="cols">Your sheet needs these column headers:<br><code>date, weight_training, training_parts, running, run_type, running_km, eat_fried_food, eat_sweet_dessert, skip_dinner, mood_score, remark</code></div>
+    <div class="cols">The sync script adds any missing columns for you. It uses one row per date:<br><code>date, weight_training, training_parts, running, run_type, running_km, eat_fried_food, soft_drink, skip_dinner, spend_under_200, mood_score, remark</code></div>
     <div class="sheet-btns">
       <button class="btn btn-primary" id="setSave">Save and sync</button>
       <button class="btn btn-ghost" id="setClose">Close</button>
@@ -777,8 +779,9 @@ function normalize(r){
     run_type:RT[r.run_type]?r.run_type:"",
     running_km:km,
     eat_fried_food:bool(r.eat_fried_food),
-    eat_sweet_dessert:bool(r.eat_sweet_dessert),
+    soft_drink:bool(r.soft_drink),
     skip_dinner:bool(r.skip_dinner),
+    spend_under_200:bool(r.spend_under_200),
     mood_score:r.mood_score?+r.mood_score:0,
     remark:r.remark||""
   };
@@ -814,9 +817,7 @@ function readForm(){
     running,
     run_type:running?runType:"",
     running_km:running?(+$("#km").value||0):0,
-    eat_fried_food:$('.food[data-k="eat_fried_food"]').getAttribute("aria-pressed")==="true",
-    eat_sweet_dessert:$('.food[data-k="eat_sweet_dessert"]').getAttribute("aria-pressed")==="true",
-    skip_dinner:$('.food[data-k="skip_dinner"]').getAttribute("aria-pressed")==="true",
+    ...Object.fromEntries($$(".food").map(f=>[f.dataset.k,f.getAttribute("aria-pressed")==="true"])),
     mood_score:moodVal,
     remark:$("#remark").value.trim()
   };
@@ -834,7 +835,7 @@ function fillForm(r){
   $("#remark").value=r.remark||"";$("#charCount").textContent=(r.remark||"").length;
   updateSummaries();
 }
-const BLANK={weight_training:false,training_parts:[],running:false,run_type:"",running_km:0,eat_fried_food:false,eat_sweet_dessert:false,skip_dinner:false,mood_score:0,remark:""};
+const BLANK={weight_training:false,training_parts:[],running:false,run_type:"",running_km:0,eat_fried_food:false,soft_drink:false,skip_dinner:false,spend_under_200:false,mood_score:0,remark:""};
 function resetForm(){fillForm(BLANK);}
 
 /* ---------------- date selection ---------------- */
@@ -850,6 +851,7 @@ function loadDate(s){
   $("#saveBtn").textContent=r?"Update entry":"Save entry";
   const dp=$("#datePicker");dp.max=todayStr();dp.value=s;
   formDirty=false;
+  paintClearBtn();
   renderWeek();
 }
 function renderWeek(){
@@ -903,17 +905,37 @@ $("#saveBtn").onclick=()=>{
   const b=$("#heroBadge");b.textContent="Saved ✓";b.classList.add("saved");
   const sb=$("#saveBtn");sb.textContent=existed?"Updated ✓":"Saved ✓";
   setTimeout(()=>{sb.textContent="Update entry";},1400);
-  renderWeek();
+  renderWeek();paintClearBtn();
   toast((existed?"Entry updated":"Entry saved")+(apiUrl?" · syncing":""));
   pushRemote(r);
 };
-$("#clearBtn").onclick=()=>{resetForm();toast("Form cleared");};
+const ICON_RESET='<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';
+const ICON_TRASH='<svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg>';
+function paintClearBtn(){
+  const b=$("#clearBtn"),saved=!!records[selDate];
+  b.classList.remove("confirm");b.innerHTML=saved?ICON_TRASH:ICON_RESET;
+  const t=saved?"Delete this day's entry":"Clear form";b.title=t;b.setAttribute("aria-label",t);
+}
+function deleteEntry(k){
+  delete records[k];saveLocal();deleteRemote(k);refreshAll();
+  if(k===selDate)loadDate(selDate);
+  toast("Entry deleted"+(apiUrl?" · removing from sheet":""));
+}
+$("#clearBtn").onclick=()=>{
+  const b=$("#clearBtn");
+  if(!records[selDate]){resetForm();formDirty=false;toast("Form cleared");return;}
+  if(!b.classList.contains("confirm")){
+    b.classList.add("confirm");toast("Tap again to delete this day's entry");
+    clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove("confirm"),3000);return;
+  }
+  deleteEntry(selDate);
+};
 
 /* ---------------- analytics ---------------- */
 function monthRecords(ym){return Object.values(records).filter(r=>r.date.startsWith(ym)).sort((a,b)=>a.date<b.date?-1:1);}
 function dayPoints(r){
   let p=0;if(r.weight_training)p+=2;if(r.running&&r.running_km>0)p+=2;
-  if(r.eat_fried_food)p-=1;if(r.eat_sweet_dessert)p-=1;return p; // range −2…+4
+  if(r.eat_fried_food)p-=1;if(r.soft_drink)p-=1;return p; // range −2…+4
 }
 const worked=r=>r&&(r.weight_training||(r.running&&r.running_km>0));
 function computeStreak(){
@@ -951,7 +973,7 @@ function renderDash(){
   requestAnimationFrame(()=>requestAnimationFrame(()=>$("#ringVal").setAttribute("stroke-dashoffset",(C*(1-health/100)).toFixed(1))));
   const grade=!recs.length?"No entries yet":health>=80?"Outstanding":health>=60?"Strong month":health>=40?"Steady":"Room to grow";
   $("#hGrade").textContent=grade;
-  $("#hGsub").textContent=recs.length?"Training and runs add points; fried food and desserts take some away.":"Log a day to see your score.";
+  $("#hGsub").textContent=recs.length?"Training and runs add points; fried food and soft drinks take some away.":"Log a day to see your score.";
   const st=computeStreak();$("#hStreak").textContent=st;$("#hStreakTxt").textContent="day workout streak";
 
   $("#sWT").textContent=recs.filter(r=>r.weight_training).length;
@@ -959,7 +981,8 @@ function renderDash(){
   $("#sRuns").textContent=runs.length;
   $("#sMood").innerHTML=(moods.length?(Math.round(avgMood*10)/10):"–")+'<small>/5</small>';
   $("#sFried").textContent=recs.filter(r=>r.eat_fried_food).length;
-  $("#sSweet").textContent=recs.filter(r=>r.eat_sweet_dessert).length;
+  $("#sSoft").textContent=recs.filter(r=>r.soft_drink).length;
+  $("#sMoney").textContent=recs.filter(r=>r.spend_under_200).length;
   $("#sDinner").textContent=recs.filter(r=>r.skip_dinner).length;
 
   // run types
@@ -1032,8 +1055,9 @@ function openDetail(key){
       ["🏋️","Weight training",r.weight_training?esc(r.training_parts.join(", ")||"Yes"):"—"],
       ["🏃","Running",r.running&&r.running_km>0?(t?'<i style="background:'+t.c+'"></i>'+t.label+' · ':'')+fmtKm(r.running_km)+" km":"—"],
       ["🍟","Fried food",r.eat_fried_food?"Yes":"No"],
-      ["🍰","Dessert",r.eat_sweet_dessert?"Yes":"No"],
+      ["🥤","Soft drink",r.soft_drink?"Yes":"No"],
       ["🌙","Skipped dinner",r.skip_dinner?"Yes":"No"],
+      ["💰","Spent under ฿200",r.spend_under_200?"Yes":"No"],
       [MOOD_EM[r.mood_score]||"🙂","Mood",r.mood_score?MOODS[r.mood_score]:"—"]
     ];
     if(r.remark)rows.push(["📝","Notes",esc(r.remark)]);
@@ -1047,8 +1071,7 @@ $("#dDelete").onclick=()=>{
   if(!b.classList.contains("confirm")){b.classList.add("confirm");b.textContent="Tap again to delete";clearTimeout(b._t);
     b._t=setTimeout(()=>{b.classList.remove("confirm");b.textContent="Delete";},3000);return;}
   if(!editingDate||!records[editingDate])return;
-  delete records[editingDate];saveLocal();deleteRemote(editingDate);
-  closeScrim("#detailScrim");refreshAll();if(editingDate===selDate)loadDate(selDate);toast("Entry deleted");
+  closeScrim("#detailScrim");deleteEntry(editingDate);
 };
 
 /* ---------------- exports ---------------- */
@@ -1061,8 +1084,9 @@ function monthRowsForExport(){
     Run_Type:r.run_type?RT[r.run_type].label:"",
     Distance_km:r.running_km||"",
     Fried_Food:r.eat_fried_food?"Yes":"No",
-    Sweet_Dessert:r.eat_sweet_dessert?"Yes":"No",
+    Soft_Drink:r.soft_drink?"Yes":"No",
     Skipped_Dinner:r.skip_dinner?"Yes":"No",
+    Spent_Under_200:r.spend_under_200?"Yes":"No",
     Mood:r.mood_score||"",
     Remark:r.remark||""
   }));
