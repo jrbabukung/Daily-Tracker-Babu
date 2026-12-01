@@ -194,6 +194,23 @@ header{
 .preset:hover{border-color:var(--line-2);color:var(--text);}
 .preset:active{transform:scale(.95);}
 
+/* pace & HR */
+.opt{font-weight:500;color:var(--faint);margin-left:4px;}
+.metrics{display:grid;grid-template-columns:1.2fr 1fr;gap:9px;}
+.mfield{display:flex;align-items:baseline;justify-content:center;gap:3px;border:1px solid var(--line);border-radius:16px;background:var(--glass);padding:8px 10px;transition:border-color .2s;cursor:text;}
+.mfield:focus-within{border-color:var(--rose);}
+.mfield input{width:2.4ch;text-align:center;border:none;background:transparent;color:var(--text);outline:none;font-family:var(--ff-display);font-weight:600;font-size:27px;padding:2px 0;-moz-appearance:textfield;}
+.mfield input.hr{width:3.6ch;}
+.mfield input::placeholder{color:var(--faint);}
+.mfield input::-webkit-outer-spin-button,.mfield input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+.mfield b{font-family:var(--ff-display);font-size:24px;color:var(--faint);font-weight:600;}
+.mfield span{font-size:13px;color:var(--dim);font-weight:700;margin-left:4px;}
+.run-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;}
+.run-stats div{border:1px solid var(--line);border-radius:16px;padding:12px 6px;text-align:center;}
+.run-stats b{display:block;font-family:var(--ff-display);font-size:25px;font-weight:600;line-height:1.1;font-variant-numeric:lining-nums;}
+.run-stats b small{font-family:var(--ff-body);font-size:11px;color:var(--faint);font-weight:700;margin-left:2px;}
+.run-stats span{font-size:11.5px;color:var(--faint);font-weight:600;}
+
 /* run type tiles */
 .types{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
 @media(min-width:420px){.types{grid-template-columns:repeat(3,1fr);}}
@@ -472,7 +489,7 @@ nav{
 
       <div class="row">
         <div class="ico">🏃</div>
-        <div class="txt"><div class="t">Running</div><div class="s" id="runSum">Distance and type of run</div></div>
+        <div class="txt"><div class="t">Running</div><div class="s" id="runSum">Distance, type, pace and heart rate</div></div>
         <label class="switch"><input type="checkbox" id="runOn" aria-label="Running"><span class="slider"></span></label>
       </div>
       <div class="reveal" id="runBody"><div>
@@ -488,8 +505,23 @@ nav{
         <div class="presets" id="presets"></div>
         <div class="label">Type of run</div>
         <div class="types" id="types"></div>
+        <div class="label">Average pace &amp; heart rate <span class="opt">optional</span></div>
+        <div class="metrics">
+          <label class="mfield" title="Average pace (min:sec per km)">
+            <input type="number" id="paceM" min="0" max="30" placeholder="5" inputmode="numeric" aria-label="Average pace, minutes">
+            <b>:</b>
+            <input type="number" id="paceS" min="0" max="59" placeholder="30" inputmode="numeric" aria-label="Average pace, seconds">
+            <span>/km</span>
+          </label>
+          <label class="mfield" title="Average heart rate">
+            <input type="number" id="hr" min="30" max="240" placeholder="150" inputmode="numeric" aria-label="Average heart rate in bpm" class="hr">
+            <span>bpm</span>
+          </label>
+        </div>
         <div class="err" id="runErr">Enter a distance above 0 km.</div>
         <div class="err" id="typeErr">Choose the type of run.</div>
+        <div class="err" id="paceErr">Enter pace as minutes and seconds, e.g. 5 : 30 (seconds 0–59).</div>
+        <div class="err" id="hrErr">Heart rate should be between 40 and 230 bpm.</div>
       </div></div>
     </div>
 
@@ -573,7 +605,13 @@ nav{
     </div>
 
     <div class="card">
-      <h2 class="sec-title">Running by type <small id="longest"></small></h2>
+      <h2 class="sec-title">Running</h2>
+      <div class="run-stats">
+        <div><b id="sLong">–</b><span>longest run</span></div>
+        <div><b id="sPace">–</b><span>avg pace /km</span></div>
+        <div><b id="sHr">–</b><span>avg heart rate</span></div>
+      </div>
+      <div class="label">By type</div>
       <div class="bars" id="runBars"></div>
     </div>
 
@@ -655,7 +693,7 @@ nav{
     <div class="sub">Paste your Google Apps Script web app URL to sync with Google Sheets. Leave it blank to keep data on this device only.</div>
     <input type="text" id="apiUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false">
     <div class="hint" id="setStatus" style="margin-top:8px;">Not connected. Data stays on this device.</div>
-    <div class="cols">The sync script adds any missing columns for you. It uses one row per date:<br><code>date, weight_training, training_parts, running, run_type, running_km, eat_fried_food, soft_drink, skip_dinner, spend_under_200, mood_score, remark</code></div>
+    <div class="cols">The sync script adds any missing columns for you. It uses one row per date:<br><code>date, weight_training, training_parts, running, run_type, running_km, run_pace, run_avg_hr, eat_fried_food, soft_drink, skip_dinner, spend_under_200, mood_score, remark</code></div>
     <div class="sheet-btns">
       <button class="btn btn-primary" id="setSave">Save and sync</button>
       <button class="btn btn-ghost" id="setClose">Close</button>
@@ -700,6 +738,8 @@ const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const parse=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d);};
 const todayStr=()=>ymd(new Date());
 const fmtKm=n=>{const r=Math.round(n*100)/100;return r%1===0?String(r):r.toFixed(r*10%1===0?1:2);};
+const paceSec=p=>{const m=/^(\d{1,2}):(\d{2})$/.exec(String(p||""));return m?(+m[1]*60+ +m[2]):0;};
+const fmtPace=sec=>{if(!sec)return "";const t=Math.round(sec);return Math.floor(t/60)+":"+pad(t%60);};
 const km1=n=>String(Math.round(n*10)/10);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),2300);}
@@ -739,6 +779,10 @@ $$(".step").forEach(b=>b.onclick=()=>{
   $("#km").value=v||"";$("#runErr").classList.remove("show");updateSummaries();
 });
 $("#km").oninput=()=>{$("#runErr").classList.remove("show");updateSummaries();};
+["#paceM","#paceS"].forEach(id=>$(id).addEventListener("input",()=>{$("#paceErr").classList.remove("show");updateSummaries();}));
+$("#paceM").addEventListener("input",e=>{if(e.target.value.length>=2)$("#paceS").focus();});
+$("#paceS").addEventListener("blur",e=>{if(e.target.value!==""&&+e.target.value>=0&&+e.target.value<=59)e.target.value=pad(+e.target.value);});
+$("#hr").addEventListener("input",()=>$("#hrErr").classList.remove("show"));
 
 $$(".food").forEach(f=>f.onclick=()=>f.setAttribute("aria-pressed",f.getAttribute("aria-pressed")!=="true"));
 $$(".mood").forEach(m=>m.onclick=()=>{moodVal=+m.dataset.m;paintMood();$("#moodErr").classList.remove("show");$("#cardMood").classList.remove("invalid");});
@@ -746,7 +790,7 @@ function paintMood(){$$(".mood").forEach(x=>{const on=+x.dataset.m===moodVal;x.c
 
 function setOpen(id,open){$(id).classList.toggle("open",open);}
 $("#wt").onchange=e=>{setOpen("#wtBody",e.target.checked);if(!e.target.checked){wtParts.querySelectorAll(".on").forEach(c=>{c.classList.remove("on");c.setAttribute("aria-pressed","false");});$("#wtErr").classList.remove("show");}updateSummaries();};
-$("#runOn").onchange=e=>{setOpen("#runBody",e.target.checked);if(!e.target.checked){$("#km").value="";setRunType("",true);["#runErr","#typeErr"].forEach(s=>$(s).classList.remove("show"));}updateSummaries();};
+$("#runOn").onchange=e=>{setOpen("#runBody",e.target.checked);if(!e.target.checked){$("#km").value="";$("#paceM").value="";$("#paceS").value="";$("#hr").value="";setRunType("",true);["#runErr","#typeErr","#paceErr","#hrErr"].forEach(s=>$(s).classList.remove("show"));}updateSummaries();};
 $("#remark").oninput=e=>$("#charCount").textContent=e.target.value.length;
 // mark the form as edited so a background sync never overwrites what you're typing
 $("#view-log").addEventListener("input",e=>{if(e.target.id!=="datePicker")formDirty=true;});
@@ -756,7 +800,7 @@ function updateSummaries(){
   const parts=[...wtParts.querySelectorAll(".on")].map(c=>c.dataset.p);
   $("#wtSum").textContent=$("#wt").checked?(parts.length?parts.join(", "):"Pick muscle groups"):"Strength session";
   const km=+$("#km").value||0;
-  $("#runSum").textContent=$("#runOn").checked?((km?fmtKm(km)+" km":"Add distance")+(runType?" · "+RT[runType].label:"")):"Distance and type of run";
+  $("#runSum").textContent=$("#runOn").checked?((km?fmtKm(km)+" km":"Add distance")+(runType?" · "+RT[runType].label:"")+(readPace()?" · "+readPace()+"/km":"")):"Distance, type, pace and heart rate";
 }
 
 /* ---------------- data ---------------- */
@@ -778,6 +822,8 @@ function normalize(r){
     running:bool(r.running)||km>0,
     run_type:RT[r.run_type]?r.run_type:"",
     running_km:km,
+    run_pace:/^\d{1,2}:\d{2}$/.test(String(r.run_pace||"").trim())?String(r.run_pace).trim():"",
+    run_avg_hr:+r.run_avg_hr||0,
     eat_fried_food:bool(r.eat_fried_food),
     soft_drink:bool(r.soft_drink),
     skip_dinner:bool(r.skip_dinner),
@@ -817,10 +863,17 @@ function readForm(){
     running,
     run_type:running?runType:"",
     running_km:running?(+$("#km").value||0):0,
+    run_pace:running?readPace():"",
+    run_avg_hr:running&&$("#hr").value!==""?+$("#hr").value:"",
     ...Object.fromEntries($$(".food").map(f=>[f.dataset.k,f.getAttribute("aria-pressed")==="true"])),
     mood_score:moodVal,
     remark:$("#remark").value.trim()
   };
+}
+function readPace(){
+  const m=$("#paceM").value,s=$("#paceS").value;
+  if(m===""&&s==="")return "";
+  return (+m||0)+":"+pad(+s||0);
 }
 function clearErrors(){$$(".err").forEach(e=>e.classList.remove("show"));$$(".card.invalid").forEach(c=>c.classList.remove("invalid"));}
 function fillForm(r){
@@ -830,12 +883,15 @@ function fillForm(r){
   $("#runOn").checked=r.running;setOpen("#runBody",r.running);
   $("#km").value=r.running_km?fmtKm(r.running_km):"";
   runType="";setRunType(r.run_type||"",true);
+  const pc=/^(\d{1,2}):(\d{2})$/.exec(r.run_pace||"");
+  $("#paceM").value=pc?+pc[1]:"";$("#paceS").value=pc?pc[2]:"";
+  $("#hr").value=r.run_avg_hr||"";
   $$(".food").forEach(f=>f.setAttribute("aria-pressed",!!r[f.dataset.k]));
   moodVal=r.mood_score||0;paintMood();
   $("#remark").value=r.remark||"";$("#charCount").textContent=(r.remark||"").length;
   updateSummaries();
 }
-const BLANK={weight_training:false,training_parts:[],running:false,run_type:"",running_km:0,eat_fried_food:false,soft_drink:false,skip_dinner:false,spend_under_200:false,mood_score:0,remark:""};
+const BLANK={weight_training:false,training_parts:[],running:false,run_type:"",running_km:0,run_pace:"",run_avg_hr:0,eat_fried_food:false,soft_drink:false,skip_dinner:false,spend_under_200:false,mood_score:0,remark:""};
 function resetForm(){fillForm(BLANK);}
 
 /* ---------------- date selection ---------------- */
@@ -893,6 +949,10 @@ $("#saveBtn").onclick=()=>{
     const raw=$("#km").value;
     if(raw===""||isNaN(+raw)||+raw<=0){$("#runErr").classList.add("show");bad.push("#cardTrain");}
     if(!r.run_type){$("#typeErr").classList.add("show");bad.push("#cardTrain");}
+    const pm=$("#paceM").value,ps=$("#paceS").value;
+    if((pm!==""||ps!=="")&&(+ps>59||+ps<0||+pm<0||+pm>30||(+pm===0&&+ps===0)||!Number.isInteger(+pm)||!Number.isInteger(+ps))){$("#paceErr").classList.add("show");bad.push("#cardTrain");}
+    const hv=$("#hr").value;
+    if(hv!==""&&(+hv<40||+hv>230)){$("#hrErr").classList.add("show");bad.push("#cardTrain");}
   }
   if(!r.mood_score){$("#moodErr").classList.add("show");bad.push("#cardMood");}
   if(bad.length){
@@ -987,7 +1047,12 @@ function renderDash(){
 
   // run types
   const longest=runs.reduce((m,r)=>Math.max(m,r.running_km),0);
-  $("#longest").textContent=longest?"Longest run "+fmtKm(longest)+" km":"";
+  $("#sLong").innerHTML=longest?km1(longest)+'<small>km</small>':"–";
+  const paced=runs.filter(r=>paceSec(r.run_pace));
+  const pKm=paced.reduce((s,r)=>s+r.running_km,0);
+  $("#sPace").textContent=pKm?fmtPace(paced.reduce((s,r)=>s+paceSec(r.run_pace)*r.running_km,0)/pKm):"–";
+  const hrs=runs.filter(r=>+r.run_avg_hr>0);
+  $("#sHr").innerHTML=hrs.length?Math.round(hrs.reduce((s,r)=>s+ +r.run_avg_hr,0)/hrs.length)+'<small>bpm</small>':"–";
   const byType=RUN_TYPES.map(t=>{const rs=runs.filter(r=>r.run_type===t.k);return {t,n:rs.length,km:rs.reduce((s,r)=>s+r.running_km,0)};});
   const untyped=runs.filter(r=>!RT[r.run_type]);
   if(untyped.length)byType.push({t:{label:"Untyped",c:"var(--faint)"},n:untyped.length,km:untyped.reduce((s,r)=>s+r.running_km,0)});
@@ -1054,6 +1119,7 @@ function openDetail(key){
     const rows=[
       ["🏋️","Weight training",r.weight_training?esc(r.training_parts.join(", ")||"Yes"):"—"],
       ["🏃","Running",r.running&&r.running_km>0?(t?'<i style="background:'+t.c+'"></i>'+t.label+' · ':'')+fmtKm(r.running_km)+" km":"—"],
+      ...(r.running&&r.running_km>0?[["⏱️","Avg pace",r.run_pace?r.run_pace+" /km":"—"],["💓","Avg heart rate",r.run_avg_hr?r.run_avg_hr+" bpm":"—"]]:[]),
       ["🍟","Fried food",r.eat_fried_food?"Yes":"No"],
       ["🥤","Soft drink",r.soft_drink?"Yes":"No"],
       ["🌙","Skipped dinner",r.skip_dinner?"Yes":"No"],
@@ -1083,6 +1149,8 @@ function monthRowsForExport(){
     Running:r.running?"Yes":"No",
     Run_Type:r.run_type?RT[r.run_type].label:"",
     Distance_km:r.running_km||"",
+    Avg_Pace_per_km:r.run_pace||"",
+    Avg_HR_bpm:r.run_avg_hr||"",
     Fried_Food:r.eat_fried_food?"Yes":"No",
     Soft_Drink:r.soft_drink?"Yes":"No",
     Skipped_Dinner:r.skip_dinner?"Yes":"No",
