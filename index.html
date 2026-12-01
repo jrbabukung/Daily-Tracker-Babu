@@ -2,439 +2,644 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#0a0a0b">
-<title>DAILY — Activity Tracker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#120a16">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Daily — Activity Journal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..700&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 :root{
-  --bg:#0a0a0b; --surface:#141416; --surface-2:#1c1c1f; --line:#262629;
-  --text:#f4f4f5; --text-dim:#8a8a92; --text-faint:#5a5a62;
-  --accent:#c6f432; --accent-dim:#9bbf26; --accent-ink:#0a0a0b;
-  --good:#c6f432; --bad:#ff5a4d; --warn:#ffb23e;
-  --radius:18px; --radius-sm:12px;
-  --shadow:0 1px 0 rgba(255,255,255,.03), 0 12px 30px -12px rgba(0,0,0,.6);
-  --ff-display:"Bricolage Grotesque",sans-serif;
-  --ff-body:"Archivo",sans-serif;
+  --bg:#120a16; --surface:#1c1320; --glass:rgba(255,255,255,.045); --glass-2:rgba(255,255,255,.075);
+  --line:rgba(255,255,255,.085); --line-2:rgba(255,255,255,.14);
+  --text:#f7eef5; --dim:#b9a8bb; --faint:#7d6c80;
+  --gold:#ecc896; --rose:#ee9db8; --lilac:#b8a2f2;
+  --grad:linear-gradient(118deg,#f6dcae 0%,#ee9db8 52%,#b8a2f2 100%);
+  --on-grad:#1a0f1c; --bad:#ff8592;
+  --blob-a:rgba(238,157,184,.20); --blob-b:rgba(184,162,242,.16); --blob-c:rgba(236,200,150,.10);
+  --shadow:0 20px 50px -24px rgba(0,0,0,.7);
+  --ff-display:"Bodoni Moda","IBM Plex Sans Thai",serif;
+  --ff-body:"Manrope","IBM Plex Sans Thai",system-ui,sans-serif;
+  --r-lg:26px; --r-md:18px; --r-sm:13px;
+  --nav-h:74px;
 }
 [data-theme="light"]{
-  --bg:#f3f3f0; --surface:#ffffff; --surface-2:#f7f7f4; --line:#e4e4df;
-  --text:#16161a; --text-dim:#6b6b72; --text-faint:#9a9aa2;
-  --accent:#5b8a00; --accent-dim:#4a7000; --accent-ink:#ffffff;
-  --good:#5b8a00; --bad:#d63a2e; --warn:#c78400;
-  --shadow:0 1px 0 rgba(0,0,0,.02), 0 12px 26px -14px rgba(0,0,0,.18);
+  --bg:#f5f1f6; --surface:#ffffff; --glass:rgba(255,255,255,.72); --glass-2:rgba(255,255,255,.95);
+  --line:rgba(52,24,58,.09); --line-2:rgba(52,24,58,.16);
+  --text:#22142a; --dim:#6d5d72; --faint:#a395a7;
+  --gold:#a87a3c; --rose:#c4547a; --lilac:#7a5fd0;
+  --grad:linear-gradient(118deg,#d9a35f 0%,#d2668c 52%,#8a6ae0 100%);
+  --on-grad:#ffffff; --bad:#d23c4f;
+  --blob-a:rgba(210,102,140,.16); --blob-b:rgba(138,106,224,.14); --blob-c:rgba(217,163,95,.14);
+  --shadow:0 18px 40px -24px rgba(60,20,70,.28);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 html,body{margin:0;padding:0;}
 body{
-  font-family:var(--ff-body);background:var(--bg);color:var(--text);
-  min-height:100vh;line-height:1.45;letter-spacing:.01em;
-  padding-bottom:env(safe-area-inset-bottom);
-  transition:background .35s ease,color .35s ease;
+  font-family:var(--ff-body);background:var(--bg);color:var(--text);min-height:100vh;
+  line-height:1.5;font-size:15px;transition:background .4s ease,color .4s ease;
+  -webkit-font-smoothing:antialiased;
 }
-body::before{
-  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
-  background:radial-gradient(900px 500px at 75% -10%, color-mix(in srgb,var(--accent) 8%,transparent),transparent 60%);
-}
-.app{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:0 18px 110px;}
+button{font-family:inherit;color:inherit;}
+:focus-visible{outline:2px solid var(--rose);outline-offset:2px;}
+
+/* aurora backdrop */
+.aurora{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+.aurora i{position:absolute;border-radius:50%;filter:blur(70px);}
+.aurora i:nth-child(1){width:420px;height:420px;right:-140px;top:-120px;background:var(--blob-a);}
+.aurora i:nth-child(2){width:380px;height:380px;left:-160px;top:38%;background:var(--blob-b);}
+.aurora i:nth-child(3){width:300px;height:300px;right:-80px;bottom:-60px;background:var(--blob-c);}
+
+.app{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:0 18px calc(var(--nav-h) + 40px + env(safe-area-inset-bottom));}
 
 /* ===== header ===== */
 header{
   position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;
-  padding:18px 2px 14px;background:linear-gradient(var(--bg) 70%,transparent);
+  padding:calc(14px + env(safe-area-inset-top)) 2px 12px;
+  background:linear-gradient(var(--bg) 62%,transparent);
 }
-.brand{display:flex;align-items:baseline;gap:9px;}
+.brand{display:flex;align-items:center;gap:12px;}
 .brand h1{
-  font-family:var(--ff-display);font-weight:800;font-size:25px;margin:0;letter-spacing:-.02em;
-  line-height:1;text-transform:uppercase;
+  font-family:var(--ff-display);font-style:italic;font-weight:600;font-size:30px;margin:0;
+  letter-spacing:-.01em;line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;
+  padding-right:4px;
 }
-.brand h1 b{color:var(--accent);}
-.brand span{font-size:11px;color:var(--text-faint);letter-spacing:.18em;text-transform:uppercase;}
+.sync{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--faint);
+  padding:5px 10px;border:1px solid var(--line);border-radius:30px;background:var(--glass);}
+.sync i{width:7px;height:7px;border-radius:50%;background:var(--faint);}
+.sync.ok i{background:#5fd39f;box-shadow:0 0 0 3px rgba(95,211,159,.18);}
+.sync.off i{background:var(--gold);}
 .hbtns{display:flex;gap:8px;}
 .icon-btn{
-  width:40px;height:40px;border:1px solid var(--line);background:var(--surface);color:var(--text);
-  border-radius:12px;display:grid;place-items:center;cursor:pointer;font-size:17px;
-  transition:.15s;
+  width:42px;height:42px;border:1px solid var(--line);background:var(--glass);color:var(--text);
+  border-radius:14px;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(14px);
+  transition:transform .15s,border-color .2s;
 }
+.icon-btn svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
 .icon-btn:active{transform:scale(.92);}
-.icon-btn:hover{border-color:var(--accent);}
+.icon-btn:hover{border-color:var(--line-2);}
+.icon-btn[disabled]{opacity:.3;pointer-events:none;}
 
 /* ===== views ===== */
-.view{display:none;animation:rise .4s cubic-bezier(.2,.8,.2,1);}
-.view.active{display:block;}
-@keyframes rise{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+.view{display:none;}
+.view.active{display:block;animation:enter .45s cubic-bezier(.2,.8,.2,1);}
+@keyframes enter{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
 
-/* ===== cards ===== */
+/* ===== glass cards ===== */
 .card{
-  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
-  padding:16px;margin-bottom:13px;box-shadow:var(--shadow);
+  background:var(--glass);border:1px solid var(--line);border-radius:var(--r-lg);
+  padding:18px;margin-bottom:14px;box-shadow:var(--shadow);
+  backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);
 }
-.card-head{display:flex;align-items:center;gap:11px;margin-bottom:0;}
-.card-head .ic{font-size:19px;width:24px;text-align:center;}
-.card-head .lbl{font-weight:600;font-size:15px;flex:1;}
-.card.collapsed .card-body{display:none;}
-
-/* toggle switch */
-.switch{position:relative;width:46px;height:27px;flex:none;}
-.switch input{opacity:0;width:0;height:0;position:absolute;}
-.slider{
-  position:absolute;inset:0;background:var(--surface-2);border:1px solid var(--line);
-  border-radius:30px;cursor:pointer;transition:.22s;
+.sec-title{
+  font-family:var(--ff-display);font-style:italic;font-weight:500;font-size:22px;line-height:1.1;
+  margin:0 0 14px;letter-spacing:-.005em;
 }
-.slider::before{
-  content:"";position:absolute;height:19px;width:19px;left:3px;top:3px;border-radius:50%;
-  background:var(--text-faint);transition:.22s;
+.sec-title small{font-family:var(--ff-body);font-style:normal;font-size:12px;color:var(--faint);font-weight:500;margin-left:8px;letter-spacing:0;}
+.hint{font-size:12.5px;color:var(--faint);}
+.label{font-size:12.5px;color:var(--dim);font-weight:600;margin:16px 0 10px;}
+
+/* ===== date hero (log) ===== */
+.day-hero{padding:10px 2px 16px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;}
+.day-hero .wd{font-family:var(--ff-display);font-style:italic;font-weight:500;font-size:44px;line-height:.95;letter-spacing:-.02em;}
+.day-hero .dt{color:var(--dim);font-size:14px;margin-top:8px;font-weight:500;}
+.badge{
+  display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;padding:6px 11px;border-radius:30px;
+  border:1px solid var(--line);color:var(--dim);white-space:nowrap;background:var(--glass);
 }
-.switch input:checked + .slider{background:var(--accent);border-color:var(--accent);}
-.switch input:checked + .slider::before{transform:translateX(19px);background:var(--accent-ink);}
+.badge.saved{color:var(--on-grad);background:var(--grad);border-color:transparent;}
 
-.card-body{margin-top:15px;}
-.sub-label{font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.14em;margin-bottom:10px;}
+/* week strip */
+.week{padding:12px;}
+.week-top{display:flex;align-items:center;justify-content:space-between;margin:0 4px 10px;}
+.week-top .m{position:relative;font-weight:700;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:6px;background:none;border:none;padding:4px 0;}
+.week-top .m svg{width:14px;height:14px;stroke:var(--dim);fill:none;stroke-width:2;}
+.week-top .nav{display:flex;gap:6px;align-items:center;}
+.week-top .icon-btn{width:34px;height:34px;border-radius:11px;}
+.today-btn{font-size:12px;font-weight:700;padding:7px 12px;border-radius:11px;border:1px solid var(--line);background:var(--glass);cursor:pointer;}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;}
+.dpill{
+  border:1px solid transparent;background:transparent;border-radius:15px;padding:8px 0 9px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:3px;transition:background .2s,transform .15s;position:relative;
+}
+.dpill:active{transform:scale(.93);}
+.dpill .w{font-size:11px;color:var(--faint);font-weight:600;}
+.dpill .n{font-family:var(--ff-display);font-size:20px;font-weight:600;line-height:1.1;}
+.dpill .dot{width:5px;height:5px;border-radius:50%;background:transparent;}
+.dpill.has .dot{background:var(--rose);}
+.dpill.today{border-color:var(--line-2);}
+.dpill.sel{background:var(--grad);color:var(--on-grad);border-color:transparent;box-shadow:0 10px 24px -12px var(--rose);}
+.dpill.sel .w{color:var(--on-grad);opacity:.75;}
+.dpill.sel .dot{background:var(--on-grad);opacity:.6;}
+.dpill[disabled]{opacity:.28;cursor:default;}
+#datePicker{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;}
 
-/* chips (multi-select) */
-.chips{display:flex;flex-wrap:wrap;gap:8px;}
+/* toggle rows */
+.row{display:flex;align-items:center;gap:14px;}
+.ico{
+  width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:21px;flex:none;
+  background:var(--glass-2);border:1px solid var(--line);
+}
+.row .txt{flex:1;min-width:0;}
+.row .t{font-weight:700;font-size:15.5px;}
+.row .s{font-size:12.5px;color:var(--faint);margin-top:1px;}
+.divider{height:1px;background:var(--line);margin:16px 0;}
+
+.switch{position:relative;width:52px;height:30px;flex:none;}
+.switch input{opacity:0;width:100%;height:100%;position:absolute;inset:0;margin:0;cursor:pointer;z-index:1;}
+.slider{position:absolute;inset:0;background:var(--glass-2);border:1px solid var(--line-2);border-radius:30px;transition:.25s;}
+.slider::before{content:"";position:absolute;height:22px;width:22px;left:3px;top:3px;border-radius:50%;background:var(--faint);transition:.28s cubic-bezier(.3,1.4,.5,1);}
+.switch input:checked + .slider{background:var(--grad);border-color:transparent;}
+.switch input:checked + .slider::before{transform:translateX(22px);background:var(--on-grad);}
+.switch input:focus-visible + .slider{outline:2px solid var(--rose);outline-offset:2px;}
+
+/* smooth reveal */
+.reveal{display:grid;grid-template-rows:0fr;transition:grid-template-rows .38s cubic-bezier(.2,.8,.2,1),opacity .3s;opacity:0;}
+.reveal > div{overflow:hidden;min-height:0;}
+.reveal.open{grid-template-rows:1fr;opacity:1;}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding-top:2px;}
 .chip{
-  padding:9px 14px;border:1px solid var(--line);background:var(--surface-2);color:var(--text-dim);
-  border-radius:30px;font-size:13px;font-weight:500;cursor:pointer;transition:.15s;user-select:none;
+  padding:9px 15px;border:1px solid var(--line-2);background:transparent;color:var(--dim);
+  border-radius:30px;font-size:13.5px;font-weight:600;cursor:pointer;transition:.18s;user-select:none;
 }
 .chip:active{transform:scale(.94);}
-.chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600;}
+.chip.on{background:var(--grad);color:var(--on-grad);border-color:transparent;}
 
-/* select / inputs */
-select,input[type=number],textarea,input[type=month]{
-  width:100%;background:var(--surface-2);border:1px solid var(--line);color:var(--text);
-  border-radius:var(--radius-sm);padding:13px 14px;font-family:var(--ff-body);font-size:15px;
-  outline:none;transition:.15s;
+/* km stepper */
+.km{display:flex;align-items:center;gap:10px;margin-top:4px;}
+.step{
+  width:52px;height:52px;border-radius:16px;border:1px solid var(--line-2);background:var(--glass-2);
+  font-size:24px;font-weight:400;cursor:pointer;flex:none;display:grid;place-items:center;transition:transform .12s;
 }
-select:focus,input:focus,textarea:focus{border-color:var(--accent);}
-select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' stroke='%238a8a92' stroke-width='1.6' fill='none' stroke-linecap='round'/></svg>");background-repeat:no-repeat;background-position:right 14px center;}
-textarea{resize:vertical;min-height:84px;line-height:1.5;}
-.char-count{text-align:right;font-size:11px;color:var(--text-faint);margin-top:6px;}
+.step:active{transform:scale(.9);}
+.km-field{flex:1;display:flex;align-items:baseline;justify-content:center;gap:6px;
+  border:1px solid var(--line);border-radius:16px;background:var(--glass);padding:4px 10px;transition:border-color .2s;}
+.km-field:focus-within{border-color:var(--rose);}
+.km-field input{
+  width:100%;max-width:150px;text-align:right;border:none;background:transparent;color:var(--text);outline:none;
+  font-family:var(--ff-display);font-weight:600;font-size:38px;padding:2px 0;
+  -moz-appearance:textfield;
+}
+.km-field input::-webkit-outer-spin-button,.km-field input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+.km-field input::placeholder{color:var(--faint);}
+.km-field span{font-size:15px;color:var(--dim);font-weight:700;flex:1;}
+.presets{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap;}
+.preset{flex:1;min-width:54px;padding:8px 0;border-radius:12px;border:1px solid var(--line);background:transparent;
+  font-size:12.5px;font-weight:700;color:var(--dim);cursor:pointer;transition:.15s;}
+.preset:hover{border-color:var(--line-2);color:var(--text);}
+.preset:active{transform:scale(.95);}
+
+/* run type tiles */
+.types{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
+@media(min-width:420px){.types{grid-template-columns:repeat(3,1fr);}}
+.type{
+  --c:#888;text-align:left;border:1px solid var(--line);background:transparent;border-radius:15px;padding:11px 12px;cursor:pointer;
+  transition:.18s;position:relative;
+}
+.type:active{transform:scale(.96);}
+.type b{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:700;}
+.type b i{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none;}
+.type span{display:block;font-size:11.5px;color:var(--faint);margin-top:3px;}
+.type.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent);}
+.type.on::after{content:"✓";position:absolute;top:9px;right:11px;font-size:12px;font-weight:800;color:var(--c);}
+
+/* food tiles */
+.foods{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;}
+.food{
+  border:1px solid var(--line);background:transparent;border-radius:18px;padding:15px 6px 13px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:7px;transition:.2s;position:relative;
+}
+.food:active{transform:scale(.95);}
+.food .e{font-size:28px;line-height:1;transition:transform .25s cubic-bezier(.3,1.5,.5,1);}
+.food .f{font-size:12.5px;font-weight:700;color:var(--dim);text-align:center;line-height:1.25;}
+.food[aria-pressed="true"]{background:color-mix(in srgb,var(--rose) 13%,transparent);border-color:var(--rose);}
+.food[aria-pressed="true"] .f{color:var(--text);}
+.food[aria-pressed="true"] .e{transform:scale(1.12);}
+.food[aria-pressed="true"]::after{
+  content:"✓";position:absolute;top:7px;right:8px;width:18px;height:18px;border-radius:50%;
+  background:var(--grad);color:var(--on-grad);font-size:10px;font-weight:800;display:grid;place-items:center;
+}
 
 /* mood */
-.moods{display:flex;gap:7px;}
+.moods{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;}
 .mood{
-  flex:1;aspect-ratio:1;border:1px solid var(--line);background:var(--surface-2);border-radius:14px;
-  display:grid;place-items:center;font-size:24px;cursor:pointer;transition:.15s;position:relative;
+  border:1px solid var(--line);background:transparent;border-radius:17px;padding:12px 0 9px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:5px;transition:.2s;
 }
-.mood:active{transform:scale(.9);}
-.mood.on{background:var(--accent);border-color:var(--accent);transform:translateY(-3px);}
-.mood small{position:absolute;bottom:-17px;font-size:9px;color:var(--text-faint);left:0;right:0;text-align:center;}
+.mood .e{font-size:27px;line-height:1;filter:grayscale(.55);opacity:.75;transition:.25s;}
+.mood small{font-size:10.5px;color:var(--faint);font-weight:600;}
+.mood:active{transform:scale(.92);}
+.mood.on{background:var(--grad);border-color:transparent;transform:translateY(-3px);box-shadow:0 12px 24px -14px var(--rose);}
+.mood.on .e{filter:none;opacity:1;transform:scale(1.08);}
+.mood.on small{color:var(--on-grad);}
 
-/* run input row */
-.run-row{display:flex;align-items:center;gap:12px;}
-.run-row .unit{font-size:13px;color:var(--text-dim);white-space:nowrap;}
+/* textarea */
+textarea,input[type=text]{
+  width:100%;background:var(--glass);border:1px solid var(--line);color:var(--text);
+  border-radius:var(--r-md);padding:14px 15px;font-family:var(--ff-body);font-size:15px;outline:none;transition:border-color .2s;
+}
+textarea{resize:vertical;min-height:96px;line-height:1.55;}
+textarea:focus,input[type=text]:focus{border-color:var(--rose);}
+textarea::placeholder,input::placeholder{color:var(--faint);}
+.char-count{text-align:right;font-size:11.5px;color:var(--faint);margin-top:7px;}
 
-/* save bar */
-.save-wrap{margin-top:4px;}
+.err{color:var(--bad);font-size:12.5px;font-weight:600;margin-top:10px;display:none;}
+.err.show{display:block;animation:shake .35s;}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.card.invalid{border-color:color-mix(in srgb,var(--bad) 55%,transparent);}
+
+/* sticky save bar */
+.savebar{
+  position:sticky;bottom:calc(var(--nav-h) + 14px + env(safe-area-inset-bottom));z-index:20;
+  display:flex;gap:10px;margin-top:6px;padding:8px;border-radius:24px;
+  background:color-mix(in srgb,var(--surface) 70%,transparent);border:1px solid var(--line);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:var(--shadow);
+}
 .btn{
-  width:100%;border:none;border-radius:14px;padding:16px;font-family:var(--ff-display);
-  font-weight:700;font-size:15px;letter-spacing:.02em;cursor:pointer;transition:.15s;
-  text-transform:uppercase;
+  border:none;border-radius:18px;padding:16px 18px;font-family:var(--ff-body);font-weight:800;font-size:15px;
+  cursor:pointer;transition:transform .15s,filter .2s;display:inline-flex;align-items:center;justify-content:center;gap:8px;
 }
-.btn-primary{background:var(--accent);color:var(--accent-ink);}
-.btn-primary:active{transform:scale(.985);}
-.btn-ghost{background:var(--surface);color:var(--text);border:1px solid var(--line);}
-.btn-danger{background:transparent;color:var(--bad);border:1px solid color-mix(in srgb,var(--bad) 40%,transparent);}
-.err{color:var(--bad);font-size:12px;margin-top:8px;display:none;}
-.err.show{display:block;}
+.btn:active{transform:scale(.97);}
+.btn-primary{flex:1;background:var(--grad);color:var(--on-grad);background-size:140% 100%;}
+.btn-primary:hover{filter:brightness(1.05);}
+.btn-ghost{background:var(--glass-2);color:var(--text);border:1px solid var(--line);}
+.btn-danger{background:transparent;color:var(--bad);border:1px solid color-mix(in srgb,var(--bad) 45%,transparent);}
+.btn-danger.confirm{background:var(--bad);color:#fff;}
+.btn-sq{width:54px;padding:0;flex:none;}
+.btn-sq svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
 
-.date-bar{
-  display:flex;align-items:center;gap:10px;margin-bottom:13px;background:var(--surface);
-  border:1px solid var(--line);border-radius:var(--radius);padding:6px 8px 6px 16px;box-shadow:var(--shadow);
-}
-.date-bar label{font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.14em;}
-.date-bar input{flex:1;border:none;background:transparent;padding:10px 6px;font-size:15px;}
+/* ===== stats ===== */
+.mnav{display:flex;align-items:center;justify-content:space-between;padding:6px 2px 16px;}
+.mnav .ml{font-family:var(--ff-display);font-style:italic;font-weight:500;font-size:30px;line-height:1;letter-spacing:-.015em;}
+.mnav .ml small{display:block;font-family:var(--ff-body);font-style:normal;font-size:13px;color:var(--faint);font-weight:600;margin-top:6px;letter-spacing:0;}
+.mnav .nav{display:flex;gap:8px;}
 
-/* ===== dashboard ===== */
-.month-pick{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
-.month-pick input{flex:1;}
-.hero{
-  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;
-  margin-bottom:13px;position:relative;overflow:hidden;box-shadow:var(--shadow);
-}
-.hero::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;
-  background:radial-gradient(circle,color-mix(in srgb,var(--accent) 22%,transparent),transparent 70%);}
-.hero .row{display:flex;gap:14px;}
-.hero .blk{flex:1;}
-.hero .k{font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.13em;}
-.hero .v{font-family:var(--ff-display);font-weight:800;font-size:42px;line-height:1;margin-top:6px;font-variant-numeric:tabular-nums;}
-.hero .v.accent{color:var(--accent);}
-.hero .v small{font-size:16px;color:var(--text-faint);font-weight:600;}
-.ring{position:absolute;right:18px;bottom:14px;}
-.streak-flame{font-size:15px;}
+.hero{display:flex;align-items:center;gap:20px;padding:20px;}
+.ring{position:relative;width:138px;height:138px;flex:none;}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg);}
+.ring .track{stroke:var(--line);}
+.ring .val{transition:stroke-dashoffset 1.1s cubic-bezier(.2,.8,.2,1);}
+.ring .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.ring .num b{font-family:var(--ff-display);font-weight:600;font-size:46px;line-height:1;letter-spacing:-.02em;font-variant-numeric:lining-nums;}
+.ring .num span{font-size:11.5px;color:var(--faint);font-weight:600;margin-top:4px;}
+.hero-side{flex:1;min-width:0;}
+.hero-side .grade{font-family:var(--ff-display);font-style:italic;font-size:23px;font-weight:500;line-height:1.1;}
+.hero-side .gsub{font-size:12.5px;color:var(--faint);margin-top:4px;}
+.streak{display:flex;align-items:center;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);}
+.streak .fl{font-size:22px;}
+.streak b{font-family:var(--ff-display);font-size:26px;font-weight:600;line-height:1;}
+.streak span{font-size:12.5px;color:var(--dim);}
 
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
-.stat{
-  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);padding:15px;
-  box-shadow:var(--shadow);
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;}
+.tile{
+  background:var(--glass);border:1px solid var(--line);border-radius:var(--r-md);padding:16px;
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:var(--shadow);
 }
-.stat .k{font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.1em;display:flex;gap:6px;align-items:center;}
-.stat .v{font-family:var(--ff-display);font-weight:800;font-size:27px;margin-top:8px;font-variant-numeric:tabular-nums;}
-.stat .v small{font-size:13px;color:var(--text-faint);font-weight:600;}
+.tile .k{font-size:12.5px;color:var(--dim);font-weight:600;display:flex;gap:7px;align-items:center;}
+.tile .v{font-family:var(--ff-display);font-weight:600;font-size:34px;margin-top:6px;line-height:1.05;font-variant-numeric:lining-nums tabular-nums;}
+.tile .v small{font-family:var(--ff-body);font-size:13px;color:var(--faint);font-weight:700;margin-left:3px;}
+
+.bars{display:flex;flex-direction:column;gap:12px;}
+.bar-row{display:grid;grid-template-columns:96px 1fr auto;align-items:center;gap:10px;font-size:13.5px;}
+.bar-row .bl{display:flex;align-items:center;gap:7px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bar-row .bl i{width:8px;height:8px;border-radius:50%;flex:none;}
+.bar-row .track{height:10px;border-radius:10px;background:var(--line);overflow:hidden;}
+.bar-row .fill{height:100%;border-radius:10px;width:0;transition:width .9s cubic-bezier(.2,.8,.2,1);}
+.bar-row .bv{font-size:12.5px;color:var(--dim);font-weight:600;text-align:right;min-width:78px;font-variant-numeric:tabular-nums;}
+.bar-row .bv b{color:var(--text);}
+.empty{font-size:13.5px;color:var(--faint);padding:6px 0 2px;}
+
+.food-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;}
+.fs{border:1px solid var(--line);border-radius:16px;padding:13px 10px;text-align:center;}
+.fs .e{font-size:22px;}
+.fs b{display:block;font-family:var(--ff-display);font-size:28px;font-weight:600;line-height:1.1;margin-top:4px;}
+.fs span{font-size:11.5px;color:var(--faint);font-weight:600;}
+
+.export-row{display:flex;gap:10px;}
+.export-row .btn{flex:1;font-size:14px;padding:14px;}
 
 /* ===== calendar ===== */
-.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
-.cal-head .mlabel{font-family:var(--ff-display);font-weight:800;font-size:19px;text-transform:uppercase;letter-spacing:-.01em;}
-.cal-nav{display:flex;gap:8px;}
-.dow{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:6px;}
-.dow span{text-align:center;font-size:10px;color:var(--text-faint);text-transform:uppercase;letter-spacing:.08em;}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;}
+.dow{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:8px;}
+.dow span{text-align:center;font-size:11.5px;color:var(--faint);font-weight:700;}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;touch-action:pan-y;}
 .cell{
-  aspect-ratio:.86;border:1px solid var(--line);background:var(--surface);border-radius:11px;
-  padding:6px 4px;cursor:pointer;transition:.15s;display:flex;flex-direction:column;align-items:center;
-  position:relative;overflow:hidden;
+  aspect-ratio:.8;border:1px solid var(--line);background:var(--glass);border-radius:14px;
+  padding:6px 3px 6px;cursor:pointer;transition:transform .15s,border-color .2s;display:flex;flex-direction:column;align-items:center;
+  position:relative;overflow:hidden;font:inherit;color:inherit;
 }
 .cell.empty{background:transparent;border:none;cursor:default;}
-.cell:not(.empty):active{transform:scale(.94);}
-.cell.today{border-color:var(--accent);}
-.cell.has{background:var(--surface-2);}
-.cell .dn{font-size:12px;font-weight:600;color:var(--text-dim);}
-.cell.today .dn{color:var(--accent);}
-.cell .dots{display:flex;gap:2px;flex-wrap:wrap;justify-content:center;margin-top:auto;font-size:9px;line-height:1;}
-.cell .mood-em{font-size:13px;margin-top:3px;}
+.cell:not(.empty):active{transform:scale(.93);}
+.cell.future{opacity:.4;}
+.cell.has{background:var(--glass-2);border-color:var(--line-2);}
+.cell.today{border-color:var(--rose);}
+.cell .dn{font-family:var(--ff-display);font-size:15px;font-weight:600;line-height:1.1;}
+.cell.today .dn{color:var(--rose);}
+.cell .me{font-size:14px;margin-top:3px;line-height:1;}
+.cell .km{font-size:9.5px;font-weight:800;color:var(--dim);margin-top:auto;line-height:1;}
+.cell .mk{display:flex;gap:3px;margin-top:4px;}
+.cell .mk i{width:6px;height:6px;border-radius:50%;}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:16px;font-size:12px;color:var(--dim);}
+.legend span{display:inline-flex;align-items:center;gap:6px;}
+.legend i{width:8px;height:8px;border-radius:50%;}
+.cal-sum{display:flex;justify-content:space-between;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--dim);}
+.cal-sum b{color:var(--text);}
 
-/* ===== modal / detail ===== */
+/* ===== sheets ===== */
 .scrim{
-  position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);z-index:50;
-  display:none;align-items:flex-end;justify-content:center;padding:0;
+  position:fixed;inset:0;background:rgba(10,4,12,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:50;
+  display:none;align-items:flex-end;justify-content:center;
 }
 .scrim.show{display:flex;animation:fade .2s;}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 .sheet{
   background:var(--surface);border:1px solid var(--line);border-bottom:none;
-  border-radius:22px 22px 0 0;width:100%;max-width:560px;padding:8px 18px 26px;
-  max-height:85vh;overflow:auto;animation:slideup .3s cubic-bezier(.2,.8,.2,1);
+  border-radius:30px 30px 0 0;width:100%;max-width:520px;padding:8px 20px calc(24px + env(safe-area-inset-bottom));
+  max-height:88vh;overflow:auto;animation:slideup .38s cubic-bezier(.2,.85,.2,1);position:relative;
 }
+.sheet::before{content:"";position:absolute;left:0;right:0;top:0;height:120px;background:var(--grad);opacity:.09;pointer-events:none;border-radius:30px 30px 0 0;}
 @keyframes slideup{from{transform:translateY(100%)}to{transform:none}}
-.grab{width:38px;height:4px;background:var(--line);border-radius:4px;margin:8px auto 14px;}
-.sheet h3{font-family:var(--ff-display);font-weight:800;font-size:21px;margin:0 0 4px;text-transform:uppercase;}
-.sheet .sub{color:var(--text-dim);font-size:13px;margin-bottom:16px;}
-.detail-row{display:flex;gap:11px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px;align-items:center;}
-.detail-row:last-of-type{border:none;}
-.detail-row .di{width:22px;text-align:center;font-size:16px;}
-.detail-row .dk{color:var(--text-dim);flex:1;}
-.detail-row .dv{font-weight:600;text-align:right;}
-.sheet-btns{display:flex;gap:10px;margin-top:18px;}
+.grab{width:40px;height:5px;background:var(--line-2);border-radius:5px;margin:6px auto 16px;}
+.sheet h3{font-family:var(--ff-display);font-style:italic;font-weight:500;font-size:28px;margin:0;line-height:1.1;position:relative;}
+.sheet .sub{color:var(--faint);font-size:13px;margin:5px 0 16px;position:relative;}
+.drow{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14.5px;align-items:flex-start;}
+.drow:last-child{border:none;}
+.drow .di{width:24px;text-align:center;font-size:17px;}
+.drow .dk{color:var(--dim);flex:1;}
+.drow .dv{font-weight:700;text-align:right;max-width:62%;word-break:break-word;}
+.drow .dv i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px;}
+.sheet-btns{display:flex;gap:10px;margin-top:20px;}
 .sheet-btns .btn{flex:1;}
+.empty-note{text-align:center;padding:26px 10px 10px;}
+.empty-note .e{font-size:34px;}
+.empty-note p{color:var(--faint);font-size:14px;margin:8px 0 0;}
+.cols{font-size:12px;color:var(--faint);background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:12px;line-height:1.6;word-break:break-word;}
+.cols code{color:var(--dim);font-size:11.5px;}
 
 /* ===== bottom nav ===== */
 nav{
-  position:fixed;bottom:0;left:0;right:0;z-index:40;
-  background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(16px);
-  border-top:1px solid var(--line);display:flex;justify-content:center;
-  padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+  position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;
+  width:calc(100% - 36px);max-width:400px;height:var(--nav-h);padding:8px;
+  background:color-mix(in srgb,var(--surface) 72%,transparent);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);
+  border:1px solid var(--line-2);border-radius:26px;display:flex;gap:4px;box-shadow:0 20px 40px -18px rgba(0,0,0,.55);
 }
-.nav-inner{display:flex;width:100%;max-width:560px;}
 .tab{
-  flex:1;background:none;border:none;color:var(--text-faint);cursor:pointer;
-  display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0;
-  font-family:var(--ff-body);font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;transition:.15s;
+  flex:1;background:none;border:none;color:var(--faint);cursor:pointer;border-radius:19px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  font-size:11.5px;font-weight:700;transition:color .2s,background .25s;
 }
-.tab svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.7;}
-.tab.active{color:var(--accent);}
+.tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+.tab.active{background:var(--grad);color:var(--on-grad);}
 
 /* toast */
 .toast{
-  position:fixed;bottom:84px;left:50%;transform:translateX(-50%) translateY(20px);
-  background:var(--text);color:var(--bg);padding:12px 20px;border-radius:30px;font-size:13px;font-weight:600;
-  z-index:60;opacity:0;pointer-events:none;transition:.3s;box-shadow:0 8px 24px rgba(0,0,0,.3);white-space:nowrap;
+  position:fixed;bottom:calc(var(--nav-h) + 96px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(16px);
+  background:var(--text);color:var(--bg);padding:12px 20px;border-radius:30px;font-size:13.5px;font-weight:700;
+  z-index:60;opacity:0;pointer-events:none;transition:.3s cubic-bezier(.2,.8,.2,1);box-shadow:0 10px 30px rgba(0,0,0,.35);white-space:nowrap;
 }
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 
-.empty-note{text-align:center;color:var(--text-faint);font-size:13px;padding:40px 20px;}
-.sync-dot{width:7px;height:7px;border-radius:50%;background:var(--text-faint);display:inline-block;}
-.sync-dot.ok{background:var(--accent);}
-.sync-dot.off{background:var(--warn);}
-
-.field-note{font-size:11px;color:var(--text-faint);margin-top:7px;}
-.export-row{display:flex;gap:10px;}
-.export-row .btn{flex:1;font-size:13px;padding:13px;}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;}
+}
 </style>
 </head>
 <body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="app">
 
   <header>
     <div class="brand">
-      <h1>DAI<b>LY</b></h1>
-      <span id="syncLbl"><span class="sync-dot off" id="syncDot"></span></span>
+      <h1>Daily</h1>
+      <span class="sync off" id="sync"><i></i><span id="syncTxt">On device</span></span>
     </div>
     <div class="hbtns">
-      <button class="icon-btn" id="themeBtn" title="Theme">◐</button>
-      <button class="icon-btn" id="setBtn" title="Settings">⚙</button>
+      <button class="icon-btn" id="themeBtn" aria-label="Switch theme">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg>
+      </button>
+      <button class="icon-btn" id="setBtn" aria-label="Settings">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
     </div>
   </header>
 
   <!-- ============ LOG VIEW ============ -->
   <section class="view active" id="view-log">
-    <div class="date-bar">
-      <label>Date</label>
-      <input type="date" id="logDate">
+    <div class="day-hero">
+      <div>
+        <div class="wd" id="heroWd">Today</div>
+        <div class="dt" id="heroDt"></div>
+      </div>
+      <span class="badge" id="heroBadge">New entry</span>
     </div>
 
-    <!-- 1. Weight Training -->
-    <div class="card" id="cardWT">
-      <div class="card-head">
-        <span class="ic">🏋️</span><span class="lbl">Weight Training</span>
-        <label class="switch"><input type="checkbox" id="wt"><span class="slider"></span></label>
+    <div class="card week">
+      <div class="week-top">
+        <label class="m" id="pickMonth">
+          <span id="weekMonth"></span>
+          <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+          <input type="date" id="datePicker" aria-label="Pick a date">
+        </label>
+        <div class="nav">
+          <button class="today-btn" id="todayBtn">Today</button>
+          <button class="icon-btn" id="wkPrev" aria-label="Previous week"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <button class="icon-btn" id="wkNext" aria-label="Next week"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
       </div>
-      <div class="card-body" id="wtBody" style="display:none;">
-        <div class="sub-label">Muscle groups · pick at least one</div>
+      <div class="days" id="days"></div>
+    </div>
+
+    <!-- Training -->
+    <div class="card" id="cardTrain">
+      <h2 class="sec-title">Training</h2>
+
+      <div class="row">
+        <div class="ico">🏋️</div>
+        <div class="txt"><div class="t">Weight training</div><div class="s" id="wtSum">Strength session</div></div>
+        <label class="switch"><input type="checkbox" id="wt" aria-label="Weight training"><span class="slider"></span></label>
+      </div>
+      <div class="reveal" id="wtBody"><div>
+        <div class="label">Which muscle groups?</div>
         <div class="chips" id="wtParts"></div>
-        <div class="err" id="wtErr">Select at least one muscle group.</div>
+        <div class="err" id="wtErr">Pick at least one muscle group.</div>
+      </div></div>
+
+      <div class="divider"></div>
+
+      <div class="row">
+        <div class="ico">🏃</div>
+        <div class="txt"><div class="t">Running</div><div class="s" id="runSum">Distance and type of run</div></div>
+        <label class="switch"><input type="checkbox" id="runOn" aria-label="Running"><span class="slider"></span></label>
+      </div>
+      <div class="reveal" id="runBody"><div>
+        <div class="label">Distance</div>
+        <div class="km">
+          <button class="step" data-d="-0.5" aria-label="Decrease 0.5 km">−</button>
+          <label class="km-field">
+            <input type="number" id="km" min="0" step="0.01" placeholder="0.0" inputmode="decimal" aria-label="Distance in kilometres">
+            <span>km</span>
+          </label>
+          <button class="step" data-d="0.5" aria-label="Increase 0.5 km">+</button>
+        </div>
+        <div class="presets" id="presets"></div>
+        <div class="label">Type of run</div>
+        <div class="types" id="types"></div>
+        <div class="err" id="runErr">Enter a distance above 0 km.</div>
+        <div class="err" id="typeErr">Choose the type of run.</div>
+      </div></div>
+    </div>
+
+    <!-- Food -->
+    <div class="card">
+      <h2 class="sec-title">Food <small>Tap whatever applies today</small></h2>
+      <div class="foods">
+        <button class="food" data-k="eat_fried_food" aria-pressed="false"><span class="e">🍟</span><span class="f">Fried food</span></button>
+        <button class="food" data-k="eat_sweet_dessert" aria-pressed="false"><span class="e">🍰</span><span class="f">Dessert</span></button>
+        <button class="food" data-k="skip_dinner" aria-pressed="false"><span class="e">🌙</span><span class="f">Skipped dinner</span></button>
       </div>
     </div>
 
-    <!-- 2. Cardio -->
-    <div class="card">
-      <div class="card-head">
-        <span class="ic">❤️</span><span class="lbl">Cardio</span>
-        <label class="switch"><input type="checkbox" id="cardio"><span class="slider"></span></label>
-      </div>
-      <div class="card-body" id="cardioBody" style="display:none;">
-        <div class="sub-label">Duration</div>
-        <select id="cardioDur">
-          <option value="">Select duration…</option>
-          <option value="30">30 Minutes</option>
-          <option value="40">40 Minutes</option>
-          <option value="50">50 Minutes</option>
-          <option value="60">60 Minutes</option>
-        </select>
-        <div class="err" id="cardioErr">Duration is required.</div>
-      </div>
-    </div>
-
-    <!-- 3. Running -->
-    <div class="card">
-      <div class="card-head" style="margin-bottom:15px;"><span class="ic">🏃</span><span class="lbl">Running</span></div>
-      <div class="run-row">
-        <input type="number" id="run" min="0" step="0.1" placeholder="0.0" inputmode="decimal">
-        <span class="unit">miles</span>
-      </div>
-      <div class="field-note">Leave blank if you didn’t run.</div>
-      <div class="err" id="runErr">Distance must be positive.</div>
-    </div>
-
-    <!-- 4 & 5. Food toggles -->
-    <div class="card">
-      <div class="card-head"><span class="ic">🍟</span><span class="lbl">Ate Fried Food</span>
-        <label class="switch"><input type="checkbox" id="fried"><span class="slider"></span></label>
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-head"><span class="ic">🍰</span><span class="lbl">Ate Sweet Dessert</span>
-        <label class="switch"><input type="checkbox" id="sweet"><span class="slider"></span></label>
-      </div>
-    </div>
-
-    <!-- 6. Mood -->
-    <div class="card">
-      <div class="card-head" style="margin-bottom:18px;"><span class="ic">🙂</span><span class="lbl">Daily Mood</span></div>
+    <!-- Mood -->
+    <div class="card" id="cardMood">
+      <h2 class="sec-title">How did today feel?</h2>
       <div class="moods" id="moods">
-        <div class="mood" data-m="1">😞<small>Very Bad</small></div>
-        <div class="mood" data-m="2">🙁<small>Bad</small></div>
-        <div class="mood" data-m="3">😐<small>Normal</small></div>
-        <div class="mood" data-m="4">🙂<small>Good</small></div>
-        <div class="mood" data-m="5">😄<small>Excellent</small></div>
+        <button class="mood" data-m="1"><span class="e">😞</span><small>Awful</small></button>
+        <button class="mood" data-m="2"><span class="e">🙁</span><small>Low</small></button>
+        <button class="mood" data-m="3"><span class="e">😐</span><small>Okay</small></button>
+        <button class="mood" data-m="4"><span class="e">🙂</span><small>Good</small></button>
+        <button class="mood" data-m="5"><span class="e">😄</span><small>Great</small></button>
       </div>
-      <div class="err" id="moodErr" style="margin-top:24px;">Please pick a mood.</div>
+      <div class="err" id="moodErr">Pick a mood to save this day.</div>
     </div>
 
-    <!-- 7. Remarks -->
+    <!-- Notes -->
     <div class="card">
-      <div class="card-head" style="margin-bottom:15px;"><span class="ic">📝</span><span class="lbl">Remarks</span></div>
-      <textarea id="remark" maxlength="500" placeholder="Notes about today…"></textarea>
+      <h2 class="sec-title">Notes</h2>
+      <textarea id="remark" maxlength="500" placeholder="Pace, how your body felt, what you ate…"></textarea>
       <div class="char-count"><span id="charCount">0</span>/500</div>
     </div>
 
-    <div class="save-wrap">
-      <button class="btn btn-primary" id="saveBtn">Save Today</button>
-      <button class="btn btn-ghost" id="clearBtn" style="margin-top:9px;">Reset Form</button>
+    <div class="savebar">
+      <button class="btn btn-ghost btn-sq" id="clearBtn" aria-label="Clear form" title="Clear form">
+        <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+      </button>
+      <button class="btn btn-primary" id="saveBtn">Save entry</button>
     </div>
   </section>
 
-  <!-- ============ DASHBOARD VIEW ============ -->
+  <!-- ============ STATS VIEW ============ -->
   <section class="view" id="view-dash">
-    <div class="month-pick">
-      <input type="month" id="dashMonth">
+    <div class="mnav">
+      <div class="ml" id="dashLabel">—<small></small></div>
+      <div class="nav">
+        <button class="icon-btn" id="dashPrev" aria-label="Previous month"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button class="icon-btn" id="dashNext" aria-label="Next month"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
     </div>
 
-    <div class="hero">
-      <div class="row">
-        <div class="blk">
-          <div class="k">Health Score</div>
-          <div class="v accent" id="hScore">0<small>/100</small></div>
-        </div>
-        <div class="blk">
-          <div class="k">Workout Streak</div>
-          <div class="v" id="hStreak"><span class="streak-flame">🔥</span> 0<small> d</small></div>
+    <div class="card hero">
+      <div class="ring">
+        <svg viewBox="0 0 140 140" aria-hidden="true">
+          <defs>
+            <linearGradient id="rg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#f6dcae"/><stop offset=".52" stop-color="#ee9db8"/><stop offset="1" stop-color="#b8a2f2"/>
+            </linearGradient>
+          </defs>
+          <circle class="track" cx="70" cy="70" r="60" fill="none" stroke-width="10"/>
+          <circle class="val" id="ringVal" cx="70" cy="70" r="60" fill="none" stroke="url(#rg)" stroke-width="10" stroke-linecap="round" stroke-dasharray="377" stroke-dashoffset="377"/>
+        </svg>
+        <div class="num"><b id="hScore">0</b><span>Health score</span></div>
+      </div>
+      <div class="hero-side">
+        <div class="grade" id="hGrade">No entries yet</div>
+        <div class="gsub" id="hGsub">Log a day to see your score</div>
+        <div class="streak">
+          <span class="fl">🔥</span>
+          <div><b id="hStreak">0</b> <span id="hStreakTxt">day workout streak</span></div>
         </div>
       </div>
     </div>
 
-    <div class="grid">
-      <div class="stat"><div class="k">🏋️ Training Days</div><div class="v" id="sWT">0</div></div>
-      <div class="stat"><div class="k">❤️ Cardio Days</div><div class="v" id="sCardioDays">0</div></div>
-      <div class="stat"><div class="k">⏱️ Cardio Minutes</div><div class="v" id="sCardioMin">0</div></div>
-      <div class="stat"><div class="k">📊 Avg Cardio</div><div class="v" id="sCardioAvg">0<small> min</small></div></div>
-      <div class="stat"><div class="k">🏃 Running Miles</div><div class="v" id="sMiles">0<small> mi</small></div></div>
-      <div class="stat"><div class="k">😊 Avg Mood</div><div class="v" id="sMood">0<small>/5</small></div></div>
-      <div class="stat"><div class="k">🍟 Fried Days</div><div class="v" id="sFried">0</div></div>
-      <div class="stat"><div class="k">🍰 Dessert Days</div><div class="v" id="sSweet">0</div></div>
+    <div class="tiles">
+      <div class="tile"><div class="k">🏋️ Training days</div><div class="v" id="sWT">0</div></div>
+      <div class="tile"><div class="k">🏃 Distance</div><div class="v" id="sKm">0<small>km</small></div></div>
+      <div class="tile"><div class="k">👟 Runs</div><div class="v" id="sRuns">0</div></div>
+      <div class="tile"><div class="k">😊 Average mood</div><div class="v" id="sMood">–<small>/5</small></div></div>
     </div>
 
-    <div class="card" style="margin-top:13px;">
-      <div class="sub-label" style="margin-bottom:12px;">Export this month</div>
+    <div class="card">
+      <h2 class="sec-title">Running by type <small id="longest"></small></h2>
+      <div class="bars" id="runBars"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="sec-title">Muscle groups</h2>
+      <div class="bars" id="partBars"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="sec-title">Food</h2>
+      <div class="food-stats">
+        <div class="fs"><div class="e">🍟</div><b id="sFried">0</b><span>fried food days</span></div>
+        <div class="fs"><div class="e">🍰</div><b id="sSweet">0</b><span>dessert days</span></div>
+        <div class="fs"><div class="e">🌙</div><b id="sDinner">0</b><span>skipped dinner</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="sec-title">Export this month</h2>
       <div class="export-row">
-        <button class="btn btn-ghost" id="csvBtn">⬇ CSV</button>
-        <button class="btn btn-ghost" id="xlsxBtn">⬇ Excel</button>
+        <button class="btn btn-ghost" id="csvBtn">Download CSV</button>
+        <button class="btn btn-ghost" id="xlsxBtn">Download Excel</button>
       </div>
     </div>
   </section>
 
   <!-- ============ CALENDAR VIEW ============ -->
   <section class="view" id="view-cal">
-    <div class="cal-head">
-      <div class="mlabel" id="calLabel">—</div>
-      <div class="cal-nav">
-        <button class="icon-btn" id="calPrev">‹</button>
-        <button class="icon-btn" id="calNext">›</button>
+    <div class="mnav">
+      <div class="ml" id="calLabel">—<small></small></div>
+      <div class="nav">
+        <button class="icon-btn" id="calPrev" aria-label="Previous month"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button class="icon-btn" id="calNext" aria-label="Next month"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
       </div>
     </div>
-    <div class="dow"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
-    <div class="cal" id="calGrid"></div>
+    <div class="card">
+      <div class="dow"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
+      <div class="cal" id="calGrid"></div>
+      <div class="legend" id="legend"></div>
+      <div class="cal-sum" id="calSum"></div>
+    </div>
   </section>
 
 </div>
 
 <!-- bottom nav -->
-<nav>
-  <div class="nav-inner">
-    <button class="tab active" data-view="log">
-      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Log
-    </button>
-    <button class="tab" data-view="dash">
-      <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Stats
-    </button>
-    <button class="tab" data-view="cal">
-      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 9h18M8 3v4M16 3v4"/></svg>Calendar
-    </button>
-  </div>
+<nav aria-label="Main">
+  <button class="tab active" data-view="log">
+    <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Log
+  </button>
+  <button class="tab" data-view="dash">
+    <svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/></svg>Stats
+  </button>
+  <button class="tab" data-view="cal">
+    <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar
+  </button>
 </nav>
 
 <!-- detail sheet -->
 <div class="scrim" id="detailScrim">
-  <div class="sheet">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dTitle">
     <div class="grab"></div>
     <h3 id="dTitle">Day</h3>
     <div class="sub" id="dSub"></div>
     <div id="dBody"></div>
     <div class="sheet-btns">
-      <button class="btn btn-ghost" id="dEdit">Edit</button>
+      <button class="btn btn-primary" id="dEdit">Edit entry</button>
       <button class="btn btn-danger" id="dDelete">Delete</button>
     </div>
   </div>
@@ -442,334 +647,477 @@ nav{
 
 <!-- settings sheet -->
 <div class="scrim" id="setScrim">
-  <div class="sheet">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
     <div class="grab"></div>
-    <h3>Settings</h3>
-    <div class="sub">Paste your Google Apps Script Web App URL to sync with Google Sheets. Leave blank to store only on this device.</div>
-    <div class="sub-label">Web App URL</div>
-    <input type="text" id="apiUrl" placeholder="https://script.google.com/macros/s/…/exec">
-    <div class="field-note" id="setStatus">Not connected — data is saved on this device only.</div>
+    <h3 id="setTitle">Settings</h3>
+    <div class="sub">Paste your Google Apps Script web app URL to sync with Google Sheets. Leave it blank to keep data on this device only.</div>
+    <input type="text" id="apiUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false">
+    <div class="hint" id="setStatus" style="margin-top:8px;">Not connected. Data stays on this device.</div>
+    <div class="cols">Your sheet needs these column headers:<br><code>date, weight_training, training_parts, running, run_type, running_km, eat_fried_food, eat_sweet_dessert, skip_dinner, mood_score, remark</code></div>
     <div class="sheet-btns">
-      <button class="btn btn-primary" id="setSave">Save & Sync</button>
+      <button class="btn btn-primary" id="setSave">Save and sync</button>
       <button class="btn btn-ghost" id="setClose">Close</button>
     </div>
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 "use strict";
-/* ---------------- state ---------------- */
+/* ---------------- constants & state ---------------- */
 const PARTS=["Back","Chest","Arms","Shoulders","Legs","Core","Full Body","Other"];
+const RUN_TYPES=[
+  {k:"Easy",     label:"Easy run", d:"Relaxed, conversational", c:"#2fb57f"},
+  {k:"Long",     label:"Long run", d:"Builds endurance",        c:"#5a8cf0"},
+  {k:"Tempo",    label:"Tempo",    d:"Comfortably hard",        c:"#d8873a"},
+  {k:"Interval", label:"Interval", d:"Fast repeats + rest",     c:"#e2577f"},
+  {k:"Recovery", label:"Recovery", d:"Very light, short",       c:"#9b74e6"},
+  {k:"Race",     label:"Race",     d:"Event or time trial",     c:"#b39620"}
+];
+const RT=Object.fromEntries(RUN_TYPES.map(t=>[t.k,t]));
+const PRESETS=[{v:3,l:"3"},{v:5,l:"5"},{v:10,l:"10"},{v:21.1,l:"Half"},{v:42.2,l:"Full"}];
+const MOODS=["","Awful","Low","Okay","Good","Great"];
+const MOOD_EM=["","😞","🙁","😐","🙂","😄"];
+const TRAIN_C="#ecc896";
 const LS_DATA="daily_records_v1", LS_API="daily_api_url", LS_THEME="daily_theme";
-let records={};            // { "YYYY-MM-DD": {record} }
+
+let records={};
 let apiUrl=localStorage.getItem(LS_API)||"";
-let calCursor=new Date();  // month shown in calendar
+let selDate="";
+let moodVal=0, runType="";
+let dashCursor=new Date(); dashCursor.setDate(1);
+let calCursor=new Date(); calCursor.setDate(1);
 let editingDate=null;
+let formDirty=false;
 
 const $=s=>document.querySelector(s);
-const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
-function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),2200);}
+const $$=s=>[...document.querySelectorAll(s)];
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d);};
+const todayStr=()=>ymd(new Date());
+const fmtKm=n=>{const r=Math.round(n*100)/100;return r%1===0?String(r):r.toFixed(r*10%1===0?1:2);};
+const km1=n=>String(Math.round(n*10)/10);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),2300);}
 
 /* ---------------- theme ---------------- */
-(function(){const t=localStorage.getItem(LS_THEME)||"dark";document.documentElement.setAttribute("data-theme",t);})();
-$("#themeBtn").onclick=()=>{const cur=document.documentElement.getAttribute("data-theme");const n=cur==="dark"?"light":"dark";document.documentElement.setAttribute("data-theme",n);localStorage.setItem(LS_THEME,n);};
+function applyTheme(t){document.documentElement.setAttribute("data-theme",t);$('meta[name="theme-color"]').content=t==="dark"?"#120a16":"#f5f1f6";}
+applyTheme(localStorage.getItem(LS_THEME)||"dark");
+$("#themeBtn").onclick=()=>{const n=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";applyTheme(n);localStorage.setItem(LS_THEME,n);};
 
-/* ---------------- build chips & mood ---------------- */
+/* ---------------- build controls ---------------- */
 const wtParts=$("#wtParts");
-PARTS.forEach(p=>{const c=document.createElement("div");c.className="chip";c.textContent=p;c.dataset.p=p;c.onclick=()=>c.classList.toggle("on");wtParts.appendChild(c);});
-let moodVal=0;
-document.querySelectorAll(".mood").forEach(m=>{m.onclick=()=>{document.querySelectorAll(".mood").forEach(x=>x.classList.remove("on"));m.classList.add("on");moodVal=+m.dataset.m;$("#moodErr").classList.remove("show");};});
+PARTS.forEach(p=>{
+  const c=document.createElement("button");c.type="button";c.className="chip";c.textContent=p;c.dataset.p=p;c.setAttribute("aria-pressed","false");
+  c.onclick=()=>{const on=c.classList.toggle("on");c.setAttribute("aria-pressed",on);$("#wtErr").classList.remove("show");updateSummaries();};
+  wtParts.appendChild(c);
+});
+PRESETS.forEach(p=>{
+  const b=document.createElement("button");b.type="button";b.className="preset";b.textContent=p.l+(isNaN(+p.l)?"":" km");
+  b.title=p.v+" km";b.onclick=()=>{$("#km").value=p.v;$("#runErr").classList.remove("show");
+    if(!runType)setRunType(p.v>=15?"Long":"Easy",true);updateSummaries();};
+  $("#presets").appendChild(b);
+});
+RUN_TYPES.forEach(t=>{
+  const b=document.createElement("button");b.type="button";b.className="type";b.dataset.k=t.k;b.style.setProperty("--c",t.c);
+  b.setAttribute("aria-pressed","false");
+  b.innerHTML='<b><i></i>'+t.label+'</b><span>'+t.d+'</span>';
+  b.onclick=()=>setRunType(t.k);
+  $("#types").appendChild(b);
+});
+function setRunType(k,soft){
+  runType=(runType===k&&!soft)?"":k;
+  $$(".type").forEach(b=>{const on=b.dataset.k===runType;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);});
+  $("#typeErr").classList.remove("show");updateSummaries();
+}
+$$(".step").forEach(b=>b.onclick=()=>{
+  const v=Math.max(0,Math.round(((+$("#km").value||0)+ +b.dataset.d)*100)/100);
+  $("#km").value=v||"";$("#runErr").classList.remove("show");updateSummaries();
+});
+$("#km").oninput=()=>{$("#runErr").classList.remove("show");updateSummaries();};
 
-/* ---------------- conditional show/hide ---------------- */
-$("#wt").onchange=e=>{$("#wtBody").style.display=e.target.checked?"block":"none";if(!e.target.checked){wtParts.querySelectorAll(".on").forEach(c=>c.classList.remove("on"));$("#wtErr").classList.remove("show");}};
-$("#cardio").onchange=e=>{$("#cardioBody").style.display=e.target.checked?"block":"none";if(!e.target.checked){$("#cardioDur").value="";$("#cardioErr").classList.remove("show");}};
+$$(".food").forEach(f=>f.onclick=()=>f.setAttribute("aria-pressed",f.getAttribute("aria-pressed")!=="true"));
+$$(".mood").forEach(m=>m.onclick=()=>{moodVal=+m.dataset.m;paintMood();$("#moodErr").classList.remove("show");$("#cardMood").classList.remove("invalid");});
+function paintMood(){$$(".mood").forEach(x=>{const on=+x.dataset.m===moodVal;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on);});}
+
+function setOpen(id,open){$(id).classList.toggle("open",open);}
+$("#wt").onchange=e=>{setOpen("#wtBody",e.target.checked);if(!e.target.checked){wtParts.querySelectorAll(".on").forEach(c=>{c.classList.remove("on");c.setAttribute("aria-pressed","false");});$("#wtErr").classList.remove("show");}updateSummaries();};
+$("#runOn").onchange=e=>{setOpen("#runBody",e.target.checked);if(!e.target.checked){$("#km").value="";setRunType("",true);["#runErr","#typeErr"].forEach(s=>$(s).classList.remove("show"));}updateSummaries();};
 $("#remark").oninput=e=>$("#charCount").textContent=e.target.value.length;
+// mark the form as edited so a background sync never overwrites what you're typing
+$("#view-log").addEventListener("input",e=>{if(e.target.id!=="datePicker")formDirty=true;});
+$("#view-log").addEventListener("click",e=>{if(e.target.closest(".chip,.type,.food,.mood,.step,.preset,.switch"))formDirty=true;});
 
-/* ---------------- data load / persist ---------------- */
-function loadLocal(){try{records=JSON.parse(localStorage.getItem(LS_DATA))||{};}catch(_){records={};}}
+function updateSummaries(){
+  const parts=[...wtParts.querySelectorAll(".on")].map(c=>c.dataset.p);
+  $("#wtSum").textContent=$("#wt").checked?(parts.length?parts.join(", "):"Pick muscle groups"):"Strength session";
+  const km=+$("#km").value||0;
+  $("#runSum").textContent=$("#runOn").checked?((km?fmtKm(km)+" km":"Add distance")+(runType?" · "+RT[runType].label:"")):"Distance and type of run";
+}
+
+/* ---------------- data ---------------- */
+function loadLocal(){
+  try{const raw=JSON.parse(localStorage.getItem(LS_DATA))||{};records={};Object.values(raw).forEach(r=>{if(r&&r.date)records[r.date]=normalize(r);});}
+  catch(_){records={};}
+}
 function saveLocal(){localStorage.setItem(LS_DATA,JSON.stringify(records));}
-
-/* ---------------- sync with Apps Script ---------------- */
-function setSync(state){const d=$("#syncDot");d.className="sync-dot "+state;} // ok / off / ''
-async function pullRemote(){
-  if(!apiUrl){setSync("off");return;}
-  try{
-    const r=await fetch(apiUrl,{method:"GET"});
-    const data=await r.json();
-    if(Array.isArray(data)){
-      data.forEach(rec=>{if(rec&&rec.date)records[rec.date]=normalize(rec);});
-      saveLocal();setSync("ok");refreshAll();
-    }
-  }catch(e){setSync("off");}
-}
-async function pushRemote(rec){
-  if(!apiUrl)return;
-  try{
-    await fetch(apiUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"save",record:rec})});
-    setSync("ok");
-  }catch(e){setSync("off");}
-}
-async function deleteRemote(date){
-  if(!apiUrl)return;
-  try{await fetch(apiUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"delete",date})});}catch(e){}
-}
+const bool=v=>v===true||v==="true"||v==="TRUE"||v===1||v==="1";
 function normalize(r){
+  let km=0;
+  if(r.running_km!==undefined&&r.running_km!==""&&r.running_km!=null)km=+r.running_km||0;
+  else if(r.running_miles)km=Math.round(+r.running_miles*1.60934*100)/100; // migrate old mile entries
+  const date=/^\d{4}-\d{2}-\d{2}$/.test(String(r.date))?String(r.date):ymd(new Date(r.date));
   return {
-    date:r.date,
-    weight_training:r.weight_training===true||r.weight_training==="true"||r.weight_training==="TRUE",
+    date,
+    weight_training:bool(r.weight_training),
     training_parts:Array.isArray(r.training_parts)?r.training_parts:(r.training_parts?String(r.training_parts).split(",").map(s=>s.trim()).filter(Boolean):[]),
-    cardio:r.cardio===true||r.cardio==="true"||r.cardio==="TRUE",
-    cardio_duration:r.cardio_duration?+r.cardio_duration:0,
-    running_miles:r.running_miles!==""&&r.running_miles!=null?+r.running_miles:0,
-    eat_fried_food:r.eat_fried_food===true||r.eat_fried_food==="true"||r.eat_fried_food==="TRUE",
-    eat_sweet_dessert:r.eat_sweet_dessert===true||r.eat_sweet_dessert==="true"||r.eat_sweet_dessert==="TRUE",
+    running:bool(r.running)||km>0,
+    run_type:RT[r.run_type]?r.run_type:"",
+    running_km:km,
+    eat_fried_food:bool(r.eat_fried_food),
+    eat_sweet_dessert:bool(r.eat_sweet_dessert),
+    skip_dinner:bool(r.skip_dinner),
     mood_score:r.mood_score?+r.mood_score:0,
     remark:r.remark||""
   };
 }
 
+/* ---------------- sync ---------------- */
+function setSync(state){const s=$("#sync");s.className="sync "+state;$("#syncTxt").textContent=state==="ok"?"Synced":apiUrl?"Offline":"On device";}
+async function pullRemote(){
+  if(!apiUrl){setSync("off");return false;}
+  try{
+    const r=await fetch(apiUrl,{method:"GET"});const data=await r.json();
+    if(Array.isArray(data)){data.forEach(rec=>{if(rec&&rec.date){const n=normalize(rec);records[n.date]=n;}});saveLocal();setSync("ok");refreshAll();if(!formDirty)loadDate(selDate);return true;}
+  }catch(e){setSync("off");}
+  return false;
+}
+async function pushRemote(rec){
+  if(!apiUrl)return;
+  try{await fetch(apiUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"save",record:rec})});setSync("ok");}
+  catch(e){setSync("off");}
+}
+async function deleteRemote(date){
+  if(!apiUrl)return;
+  try{await fetch(apiUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"delete",date})});}catch(e){}
+}
+
 /* ---------------- form <-> record ---------------- */
 function readForm(){
-  const date=$("#logDate").value||todayStr();
-  const wt=$("#wt").checked;
-  const parts=[...wtParts.querySelectorAll(".on")].map(c=>c.dataset.p);
-  const cardio=$("#cardio").checked;
-  const dur=$("#cardioDur").value?+$("#cardioDur").value:0;
-  const runRaw=$("#run").value;
-  const run=runRaw===""?0:+runRaw;
-  return {date,weight_training:wt,training_parts:parts,cardio,cardio_duration:dur,
-    running_miles:run,eat_fried_food:$("#fried").checked,eat_sweet_dessert:$("#sweet").checked,
-    mood_score:moodVal,remark:$("#remark").value.trim()};
+  const running=$("#runOn").checked;
+  return {
+    date:selDate,
+    weight_training:$("#wt").checked,
+    training_parts:[...wtParts.querySelectorAll(".on")].map(c=>c.dataset.p),
+    running,
+    run_type:running?runType:"",
+    running_km:running?(+$("#km").value||0):0,
+    eat_fried_food:$('.food[data-k="eat_fried_food"]').getAttribute("aria-pressed")==="true",
+    eat_sweet_dessert:$('.food[data-k="eat_sweet_dessert"]').getAttribute("aria-pressed")==="true",
+    skip_dinner:$('.food[data-k="skip_dinner"]').getAttribute("aria-pressed")==="true",
+    mood_score:moodVal,
+    remark:$("#remark").value.trim()
+  };
 }
+function clearErrors(){$$(".err").forEach(e=>e.classList.remove("show"));$$(".card.invalid").forEach(c=>c.classList.remove("invalid"));}
 function fillForm(r){
-  $("#logDate").value=r.date;
-  $("#wt").checked=r.weight_training;$("#wtBody").style.display=r.weight_training?"block":"none";
-  wtParts.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",r.training_parts.includes(c.dataset.p)));
-  $("#cardio").checked=r.cardio;$("#cardioBody").style.display=r.cardio?"block":"none";
-  $("#cardioDur").value=r.cardio_duration||"";
-  $("#run").value=r.running_miles||"";
-  $("#fried").checked=r.eat_fried_food;$("#sweet").checked=r.eat_sweet_dessert;
-  moodVal=r.mood_score||0;document.querySelectorAll(".mood").forEach(m=>m.classList.toggle("on",+m.dataset.m===moodVal));
+  clearErrors();
+  $("#wt").checked=r.weight_training;setOpen("#wtBody",r.weight_training);
+  wtParts.querySelectorAll(".chip").forEach(c=>{const on=r.training_parts.includes(c.dataset.p);c.classList.toggle("on",on);c.setAttribute("aria-pressed",on);});
+  $("#runOn").checked=r.running;setOpen("#runBody",r.running);
+  $("#km").value=r.running_km?fmtKm(r.running_km):"";
+  runType="";setRunType(r.run_type||"",true);
+  $$(".food").forEach(f=>f.setAttribute("aria-pressed",!!r[f.dataset.k]));
+  moodVal=r.mood_score||0;paintMood();
   $("#remark").value=r.remark||"";$("#charCount").textContent=(r.remark||"").length;
+  updateSummaries();
 }
-function resetForm(){
-  $("#logDate").value=todayStr();
-  $("#wt").checked=false;$("#wtBody").style.display="none";wtParts.querySelectorAll(".on").forEach(c=>c.classList.remove("on"));
-  $("#cardio").checked=false;$("#cardioBody").style.display="none";$("#cardioDur").value="";
-  $("#run").value="";$("#fried").checked=false;$("#sweet").checked=false;
-  moodVal=0;document.querySelectorAll(".mood").forEach(m=>m.classList.remove("on"));
-  $("#remark").value="";$("#charCount").textContent="0";
-  ["wtErr","cardioErr","runErr","moodErr"].forEach(id=>$("#"+id).classList.remove("show"));
+const BLANK={weight_training:false,training_parts:[],running:false,run_type:"",running_km:0,eat_fried_food:false,eat_sweet_dessert:false,skip_dinner:false,mood_score:0,remark:""};
+function resetForm(){fillForm(BLANK);}
+
+/* ---------------- date selection ---------------- */
+function loadDate(s){
+  selDate=s;
+  const r=records[s];
+  r?fillForm(r):resetForm();
+  const d=parse(s), isToday=s===todayStr();
+  const y=new Date();y.setDate(y.getDate()-1);
+  $("#heroWd").textContent=isToday?"Today":s===ymd(y)?"Yesterday":d.toLocaleDateString("en-GB",{weekday:"long"});
+  $("#heroDt").textContent=d.toLocaleDateString("en-GB",{weekday:isToday||s===ymd(y)?"long":undefined,day:"numeric",month:"long",year:"numeric"});
+  const b=$("#heroBadge");b.textContent=r?"Saved ✓":"New entry";b.classList.toggle("saved",!!r);
+  $("#saveBtn").textContent=r?"Update entry":"Save entry";
+  const dp=$("#datePicker");dp.max=todayStr();dp.value=s;
+  formDirty=false;
+  renderWeek();
 }
+function renderWeek(){
+  const sel=parse(selDate);
+  const start=new Date(sel);start.setDate(sel.getDate()-sel.getDay());
+  const today=todayStr();
+  $("#weekMonth").textContent=sel.toLocaleDateString("en-GB",{month:"long",year:"numeric"});
+  const box=$("#days");box.innerHTML="";
+  for(let i=0;i<7;i++){
+    const d=new Date(start);d.setDate(start.getDate()+i);const k=ymd(d);
+    const b=document.createElement("button");b.type="button";
+    b.className="dpill"+(records[k]?" has":"")+(k===today?" today":"")+(k===selDate?" sel":"");
+    b.disabled=k>today;
+    b.setAttribute("aria-label",d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})+(records[k]?", logged":""));
+    b.innerHTML='<span class="w">'+d.toLocaleDateString("en-GB",{weekday:"short"}).slice(0,2)+'</span><span class="n">'+d.getDate()+'</span><span class="dot"></span>';
+    b.onclick=()=>loadDate(k);
+    box.appendChild(b);
+  }
+  const nextWeek=new Date(start);nextWeek.setDate(start.getDate()+7);
+  $("#wkNext").disabled=ymd(nextWeek)>today;
+  $("#todayBtn").style.visibility=selDate===today?"hidden":"visible";
+}
+function shiftDays(n){const d=parse(selDate);d.setDate(d.getDate()+n);let k=ymd(d);if(k>todayStr())k=todayStr();loadDate(k);}
+$("#wkPrev").onclick=()=>shiftDays(-7);
+$("#wkNext").onclick=()=>shiftDays(7);
+$("#todayBtn").onclick=()=>loadDate(todayStr());
+$("#datePicker").addEventListener("click",e=>{try{e.target.showPicker();}catch(_){}});
+$("#datePicker").onchange=e=>{if(e.target.value)loadDate(e.target.value>todayStr()?todayStr():e.target.value);};
+// swipe on week strip
+(function(){let x0=null;const el=$("#days");el.addEventListener("touchstart",e=>x0=e.touches[0].clientX,{passive:true});
+  el.addEventListener("touchend",e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>50)shiftDays(dx<0?7:-7);x0=null;});})();
 
 /* ---------------- validation + save ---------------- */
-$("#saveBtn").onclick=async()=>{
-  let ok=true;
-  ["wtErr","cardioErr","runErr","moodErr"].forEach(id=>$("#"+id).classList.remove("show"));
-  const r=readForm();
-  if(r.weight_training&&r.training_parts.length===0){$("#wtErr").classList.add("show");ok=false;}
-  if(r.cardio&&!r.cardio_duration){$("#cardioErr").classList.add("show");ok=false;}
-  const runRaw=$("#run").value;
-  if(runRaw!==""&&(+runRaw<0||isNaN(+runRaw))){$("#runErr").classList.add("show");ok=false;}
-  if(!r.mood_score){$("#moodErr").classList.add("show");ok=false;}
-  if(!ok){toast("Check the highlighted fields");return;}
+$("#saveBtn").onclick=()=>{
+  clearErrors();
+  const r=readForm();const bad=[];
+  if(r.weight_training&&!r.training_parts.length){$("#wtErr").classList.add("show");bad.push("#cardTrain");}
+  if(r.running){
+    const raw=$("#km").value;
+    if(raw===""||isNaN(+raw)||+raw<=0){$("#runErr").classList.add("show");bad.push("#cardTrain");}
+    if(!r.run_type){$("#typeErr").classList.add("show");bad.push("#cardTrain");}
+  }
+  if(!r.mood_score){$("#moodErr").classList.add("show");bad.push("#cardMood");}
+  if(bad.length){
+    bad.forEach(s=>$(s).classList.add("invalid"));
+    $(bad[0]).scrollIntoView({behavior:"smooth",block:"center"});
+    toast("Fix the highlighted fields to save");return;
+  }
+  const existed=!!records[r.date];formDirty=false;
   records[r.date]=r;saveLocal();refreshAll();
-  $("#saveBtn").textContent="Saved ✓";
-  setTimeout(()=>$("#saveBtn").textContent="Save Today",1400);
-  toast(apiUrl?"Saved & syncing…":"Saved on device");
+  const b=$("#heroBadge");b.textContent="Saved ✓";b.classList.add("saved");
+  const sb=$("#saveBtn");sb.textContent=existed?"Updated ✓":"Saved ✓";
+  setTimeout(()=>{sb.textContent="Update entry";},1400);
+  renderWeek();
+  toast((existed?"Entry updated":"Entry saved")+(apiUrl?" · syncing":""));
   pushRemote(r);
 };
-$("#clearBtn").onclick=()=>{resetForm();toast("Form reset");};
+$("#clearBtn").onclick=()=>{resetForm();toast("Form cleared");};
 
 /* ---------------- analytics ---------------- */
-function monthRecords(ym){ // ym = "YYYY-MM"
-  return Object.values(records).filter(r=>r.date.startsWith(ym)).sort((a,b)=>a.date<b.date?-1:1);
-}
+function monthRecords(ym){return Object.values(records).filter(r=>r.date.startsWith(ym)).sort((a,b)=>a.date<b.date?-1:1);}
 function dayPoints(r){
-  let p=0;if(r.weight_training)p+=2;if(r.cardio)p+=1;if(r.running_miles>0)p+=1;
-  if(r.eat_fried_food)p-=1;if(r.eat_sweet_dessert)p-=1;return p;
+  let p=0;if(r.weight_training)p+=2;if(r.running&&r.running_km>0)p+=2;
+  if(r.eat_fried_food)p-=1;if(r.eat_sweet_dessert)p-=1;return p; // range −2…+4
 }
+const worked=r=>r&&(r.weight_training||(r.running&&r.running_km>0));
 function computeStreak(){
-  // consecutive days ending today with any workout
   let streak=0;const d=new Date();
-  for(let i=0;i<366;i++){
-    const key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-    const r=records[key];
-    const worked=r&&(r.weight_training||r.cardio||r.running_miles>0);
-    if(worked)streak++; else if(i===0){/*today not logged yet → keep checking from yesterday*/} else break;
-    d.setDate(d.getDate()-1);
-  }
+  if(!worked(records[ymd(d)]))d.setDate(d.getDate()-1); // today not logged yet → count from yesterday
+  for(let i=0;i<400;i++){if(worked(records[ymd(d)])){streak++;d.setDate(d.getDate()-1);}else break;}
   return streak;
 }
+const ymOf=d=>d.getFullYear()+"-"+pad(d.getMonth()+1);
+const monthName=d=>d.toLocaleDateString("en-GB",{month:"long"});
+function barRow(label,color,value,max,valueHtml,title){
+  const pct=max?Math.max(4,value/max*100):0;
+  return '<div class="bar-row" title="'+esc(title)+'"><span class="bl"><i style="background:'+color+'"></i>'+esc(label)+'</span>'+
+    '<div class="track"><div class="fill" data-w="'+pct+'" style="background:'+color+'"></div></div><span class="bv">'+valueHtml+'</span></div>';
+}
+function growBars(root){requestAnimationFrame(()=>requestAnimationFrame(()=>root.querySelectorAll(".fill").forEach(f=>f.style.width=f.dataset.w+"%")));}
+
 function renderDash(){
-  const ym=$("#dashMonth").value||todayStr().slice(0,7);
+  const ym=ymOf(dashCursor);
   const recs=monthRecords(ym);
-  const wtDays=recs.filter(r=>r.weight_training).length;
-  const cardioDays=recs.filter(r=>r.cardio).length;
-  const cardioMin=recs.reduce((s,r)=>s+(r.cardio?r.cardio_duration:0),0);
-  const cardioAvg=cardioDays?Math.round(cardioMin/cardioDays):0;
-  const miles=recs.reduce((s,r)=>s+(+r.running_miles||0),0);
-  const fried=recs.filter(r=>r.eat_fried_food).length;
-  const sweet=recs.filter(r=>r.eat_sweet_dessert).length;
-  const moodVals=recs.filter(r=>r.mood_score>0).map(r=>r.mood_score);
-  const avgMood=moodVals.length?(moodVals.reduce((a,b)=>a+b,0)/moodVals.length):0;
-  // health score: normalize daily points from [-2,+4] to [0,100], average over logged days
+  const dim=new Date(dashCursor.getFullYear(),dashCursor.getMonth()+1,0).getDate();
+  $("#dashLabel").innerHTML=monthName(dashCursor)+'<small>'+dashCursor.getFullYear()+' · '+recs.length+' of '+dim+' days logged</small>';
+  const now=new Date();$("#dashNext").disabled=ymOf(dashCursor)>=ymOf(now);
+
+  const runs=recs.filter(r=>r.running&&r.running_km>0);
+  const km=runs.reduce((s,r)=>s+r.running_km,0);
+  const moods=recs.filter(r=>r.mood_score>0).map(r=>r.mood_score);
+  const avgMood=moods.length?moods.reduce((a,b)=>a+b,0)/moods.length:0;
   let health=0;
   if(recs.length){const avgP=recs.reduce((s,r)=>s+dayPoints(r),0)/recs.length;health=Math.max(0,Math.min(100,Math.round((avgP+2)/6*100)));}
 
-  $("#sWT").textContent=wtDays;
-  $("#sCardioDays").textContent=cardioDays;
-  $("#sCardioMin").textContent=cardioMin;
-  $("#sCardioAvg").innerHTML=cardioAvg+'<small> min</small>';
-  $("#sMiles").innerHTML=(Math.round(miles*10)/10)+'<small> mi</small>';
-  $("#sFried").textContent=fried;
-  $("#sSweet").textContent=sweet;
-  $("#sMood").innerHTML=(Math.round(avgMood*10)/10||0)+'<small>/5</small>';
-  $("#hScore").innerHTML=health+'<small>/100</small>';
-  $("#hStreak").innerHTML='<span class="streak-flame">🔥</span> '+computeStreak()+'<small> d</small>';
+  $("#hScore").textContent=recs.length?health:"–";
+  const C=2*Math.PI*60;$("#ringVal").setAttribute("stroke-dasharray",C.toFixed(1));
+  $("#ringVal").setAttribute("stroke-dashoffset",C.toFixed(1));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>$("#ringVal").setAttribute("stroke-dashoffset",(C*(1-health/100)).toFixed(1))));
+  const grade=!recs.length?"No entries yet":health>=80?"Outstanding":health>=60?"Strong month":health>=40?"Steady":"Room to grow";
+  $("#hGrade").textContent=grade;
+  $("#hGsub").textContent=recs.length?"Training and runs add points; fried food and desserts take some away.":"Log a day to see your score.";
+  const st=computeStreak();$("#hStreak").textContent=st;$("#hStreakTxt").textContent="day workout streak";
+
+  $("#sWT").textContent=recs.filter(r=>r.weight_training).length;
+  $("#sKm").innerHTML=km1(km)+'<small>km</small>';
+  $("#sRuns").textContent=runs.length;
+  $("#sMood").innerHTML=(moods.length?(Math.round(avgMood*10)/10):"–")+'<small>/5</small>';
+  $("#sFried").textContent=recs.filter(r=>r.eat_fried_food).length;
+  $("#sSweet").textContent=recs.filter(r=>r.eat_sweet_dessert).length;
+  $("#sDinner").textContent=recs.filter(r=>r.skip_dinner).length;
+
+  // run types
+  const longest=runs.reduce((m,r)=>Math.max(m,r.running_km),0);
+  $("#longest").textContent=longest?"Longest run "+fmtKm(longest)+" km":"";
+  const byType=RUN_TYPES.map(t=>{const rs=runs.filter(r=>r.run_type===t.k);return {t,n:rs.length,km:rs.reduce((s,r)=>s+r.running_km,0)};});
+  const untyped=runs.filter(r=>!RT[r.run_type]);
+  if(untyped.length)byType.push({t:{label:"Untyped",c:"var(--faint)"},n:untyped.length,km:untyped.reduce((s,r)=>s+r.running_km,0)});
+  const maxKm=Math.max(0,...byType.map(x=>x.km));
+  $("#runBars").innerHTML=runs.length?byType.filter(x=>x.n).map(x=>barRow(x.t.label,x.t.c,x.km,maxKm,
+      '<b>'+km1(x.km)+' km</b> · '+x.n+(x.n===1?' run':' runs'),x.t.label+": "+x.n+" runs, "+fmtKm(x.km)+" km")).join("")
+    :'<div class="empty">No runs this month yet. Switch on Running when you log a day.</div>';
+  growBars($("#runBars"));
+
+  // muscle groups
+  const counts=PARTS.map(p=>({p,n:recs.filter(r=>r.weight_training&&r.training_parts.includes(p)).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n);
+  const maxN=Math.max(0,...counts.map(x=>x.n));
+  $("#partBars").innerHTML=counts.length?counts.map(x=>barRow(x.p,TRAIN_C,x.n,maxN,'<b>'+x.n+'</b>'+(x.n===1?' day':' days'),x.p+": "+x.n+" days")).join("")
+    :'<div class="empty">No weight training logged this month.</div>';
+  growBars($("#partBars"));
 }
+$("#dashPrev").onclick=()=>{dashCursor.setMonth(dashCursor.getMonth()-1);renderDash();};
+$("#dashNext").onclick=()=>{dashCursor.setMonth(dashCursor.getMonth()+1);renderDash();};
 
 /* ---------------- calendar ---------------- */
 function renderCal(){
   const y=calCursor.getFullYear(),m=calCursor.getMonth();
-  $("#calLabel").textContent=calCursor.toLocaleString("en-US",{month:"long",year:"numeric"});
-  const first=new Date(y,m,1).getDay();
-  const days=new Date(y,m+1,0).getDate();
-  const grid=$("#calGrid");grid.innerHTML="";
+  const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
+  const recs=monthRecords(ymOf(calCursor));
+  $("#calLabel").innerHTML=monthName(calCursor)+'<small>'+y+'</small>';
+  $("#calNext").disabled=ymOf(calCursor)>=ymOf(new Date());
+  const grid=$("#calGrid");grid.innerHTML="";const today=todayStr();
   for(let i=0;i<first;i++){const e=document.createElement("div");e.className="cell empty";grid.appendChild(e);}
   for(let d=1;d<=days;d++){
-    const key=y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
-    const r=records[key];
-    const cell=document.createElement("div");
-    cell.className="cell"+(r?" has":"")+(key===todayStr()?" today":"");
-    let dots="";
-    if(r){
-      if(r.weight_training)dots+="🏋️";
-      if(r.cardio)dots+="❤️";
-      if(r.running_miles>0)dots+="🏃";
-      if(r.eat_fried_food)dots+="🍟";
-      if(r.eat_sweet_dessert)dots+="🍰";
-    }
-    const moodEm=r&&r.mood_score?["","😞","🙁","😐","🙂","😄"][r.mood_score]:"";
-    cell.innerHTML='<span class="dn">'+d+'</span>'+(moodEm?'<span class="mood-em">'+moodEm+'</span>':'')+'<span class="dots">'+dots+'</span>';
-    cell.onclick=()=>openDetail(key);
+    const key=y+"-"+pad(m+1)+"-"+pad(d);const r=records[key];
+    const cell=document.createElement("button");cell.type="button";
+    cell.className="cell"+(r?" has":"")+(key===today?" today":"")+(key>today?" future":"");
+    let mk="";
+    if(r){if(r.weight_training)mk+='<i style="background:'+TRAIN_C+'"></i>';
+      if(r.running&&r.running_km>0)mk+='<i style="background:'+(RT[r.run_type]?RT[r.run_type].c:"var(--faint)")+'"></i>';}
+    cell.innerHTML='<span class="dn">'+d+'</span>'+(r&&r.mood_score?'<span class="me">'+MOOD_EM[r.mood_score]+'</span>':'')+
+      (r&&r.running_km>0?'<span class="km">'+km1(r.running_km)+'k</span>':'<span class="km"></span>')+
+      '<span class="mk">'+mk+'</span>';
+    cell.setAttribute("aria-label",parse(key).toLocaleDateString("en-GB",{day:"numeric",month:"long"})+(r?", logged":""));
+    if(key>today)cell.disabled=true; else cell.onclick=()=>openDetail(key);
     grid.appendChild(cell);
   }
+  const km=recs.reduce((s,r)=>s+(r.running?r.running_km:0),0);
+  $("#calSum").innerHTML='<span><b>'+recs.length+'</b> days logged</span><span><b>'+recs.filter(worked).length+'</b> active · <b>'+km1(km)+'</b> km</span>';
 }
+$("#legend").innerHTML='<span><i style="background:'+TRAIN_C+'"></i>Weight training</span>'+RUN_TYPES.map(t=>'<span><i style="background:'+t.c+'"></i>'+t.label+'</span>').join("");
 $("#calPrev").onclick=()=>{calCursor.setMonth(calCursor.getMonth()-1);renderCal();};
-$("#calNext").onclick=()=>{calCursor.setMonth(calCursor.getMonth()+1);renderCal();};
+$("#calNext").onclick=()=>{if($("#calNext").disabled)return;calCursor.setMonth(calCursor.getMonth()+1);renderCal();};
+(function(){let x0=null;const el=$("#calGrid");el.addEventListener("touchstart",e=>x0=e.touches[0].clientX,{passive:true});
+  el.addEventListener("touchend",e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>60)(dx<0?$("#calNext"):$("#calPrev")).click();x0=null;});})();
 
 /* ---------------- detail sheet ---------------- */
-function fmtDate(key){const[y,m,d]=key.split("-");return new Date(y,m-1,d).toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});}
 function openDetail(key){
-  const r=records[key];
-  $("#dTitle").textContent=key.split("-")[2]*1+" "+calCursor.toLocaleString("en-US",{month:"long"});
-  $("#dSub").textContent=fmtDate(key);
-  const body=$("#dBody");
+  const r=records[key];const d=parse(key);
+  $("#dTitle").textContent=d.toLocaleDateString("en-GB",{day:"numeric",month:"long"});
+  $("#dSub").textContent=d.toLocaleDateString("en-GB",{weekday:"long",year:"numeric"});
+  const del=$("#dDelete");del.classList.remove("confirm");del.textContent="Delete";
   if(!r){
-    body.innerHTML='<div class="empty-note">No activity logged.</div>';
-    $("#dEdit").textContent="Add Entry";$("#dDelete").style.display="none";
+    $("#dBody").innerHTML='<div class="empty-note"><div class="e">🌿</div><p>Nothing logged for this day yet.</p></div>';
+    $("#dEdit").textContent="Log this day";del.style.display="none";
   }else{
-    $("#dDelete").style.display="block";$("#dEdit").textContent="Edit";
-    const moodTxt=["—","Very Bad 😞","Bad 🙁","Normal 😐","Good 🙂","Excellent 😄"][r.mood_score||0];
+    del.style.display="";$("#dEdit").textContent="Edit entry";
+    const t=RT[r.run_type];
     const rows=[
-      ["🏋️","Weight Training",r.weight_training?(r.training_parts.join(", ")||"Yes"):"No"],
-      ["❤️","Cardio",r.cardio?r.cardio_duration+" min":"No"],
-      ["🏃","Running",r.running_miles>0?r.running_miles+" mi":"—"],
-      ["🍟","Fried Food",r.eat_fried_food?"Yes":"No"],
-      ["🍰","Sweet Dessert",r.eat_sweet_dessert?"Yes":"No"],
-      ["🙂","Mood",moodTxt],
+      ["🏋️","Weight training",r.weight_training?esc(r.training_parts.join(", ")||"Yes"):"—"],
+      ["🏃","Running",r.running&&r.running_km>0?(t?'<i style="background:'+t.c+'"></i>'+t.label+' · ':'')+fmtKm(r.running_km)+" km":"—"],
+      ["🍟","Fried food",r.eat_fried_food?"Yes":"No"],
+      ["🍰","Dessert",r.eat_sweet_dessert?"Yes":"No"],
+      ["🌙","Skipped dinner",r.skip_dinner?"Yes":"No"],
+      [MOOD_EM[r.mood_score]||"🙂","Mood",r.mood_score?MOODS[r.mood_score]:"—"]
     ];
-    if(r.remark)rows.push(["📝","Remark",r.remark]);
-    body.innerHTML=rows.map(([i,k,v])=>'<div class="detail-row"><span class="di">'+i+'</span><span class="dk">'+k+'</span><span class="dv">'+v+'</span></div>').join("");
+    if(r.remark)rows.push(["📝","Notes",esc(r.remark)]);
+    $("#dBody").innerHTML=rows.map(([i,k,v])=>'<div class="drow"><span class="di">'+i+'</span><span class="dk">'+k+'</span><span class="dv">'+v+'</span></div>').join("");
   }
-  editingDate=key;
-  $("#detailScrim").classList.add("show");
+  editingDate=key;openScrim("#detailScrim");
 }
-$("#dEdit").onclick=()=>{
-  closeScrim("#detailScrim");
-  const r=records[editingDate];
-  switchView("log");
-  if(r)fillForm(r); else {resetForm();$("#logDate").value=editingDate;}
-  window.scrollTo({top:0,behavior:"smooth"});
-};
+$("#dEdit").onclick=()=>{closeScrim("#detailScrim");switchView("log");loadDate(editingDate);window.scrollTo({top:0,behavior:"smooth"});};
 $("#dDelete").onclick=()=>{
+  const b=$("#dDelete");
+  if(!b.classList.contains("confirm")){b.classList.add("confirm");b.textContent="Tap again to delete";clearTimeout(b._t);
+    b._t=setTimeout(()=>{b.classList.remove("confirm");b.textContent="Delete";},3000);return;}
   if(!editingDate||!records[editingDate])return;
   delete records[editingDate];saveLocal();deleteRemote(editingDate);
-  closeScrim("#detailScrim");refreshAll();toast("Entry deleted");
+  closeScrim("#detailScrim");refreshAll();if(editingDate===selDate)loadDate(selDate);toast("Entry deleted");
 };
 
 /* ---------------- exports ---------------- */
 function monthRowsForExport(){
-  const ym=$("#dashMonth").value||todayStr().slice(0,7);
-  return monthRecords(ym).map(r=>({
+  return monthRecords(ymOf(dashCursor)).map(r=>({
     Date:r.date,
     Weight_Training:r.weight_training?"Yes":"No",
     Training_Parts:r.training_parts.join(" / "),
-    Cardio:r.cardio?"Yes":"No",
-    Cardio_Duration_min:r.cardio?r.cardio_duration:"",
-    Running_Miles:r.running_miles||"",
+    Running:r.running?"Yes":"No",
+    Run_Type:r.run_type?RT[r.run_type].label:"",
+    Distance_km:r.running_km||"",
     Fried_Food:r.eat_fried_food?"Yes":"No",
     Sweet_Dessert:r.eat_sweet_dessert?"Yes":"No",
+    Skipped_Dinner:r.skip_dinner?"Yes":"No",
     Mood:r.mood_score||"",
     Remark:r.remark||""
   }));
 }
 $("#csvBtn").onclick=()=>{
-  const rows=monthRowsForExport();
-  if(!rows.length){toast("Nothing to export this month");return;}
+  const rows=monthRowsForExport();if(!rows.length){toast("Nothing logged this month to export");return;}
   const head=Object.keys(rows[0]);
-  const csv=[head.join(",")].concat(rows.map(o=>head.map(k=>{
-    const v=String(o[k]??"").replace(/"/g,'""');return /[",\n]/.test(v)?'"'+v+'"':v;
-  }).join(","))).join("\n");
-  dl(new Blob([csv],{type:"text/csv"}), "daily-"+($("#dashMonth").value||todayStr().slice(0,7))+".csv");
+  const csv="﻿"+[head.join(",")].concat(rows.map(o=>head.map(k=>{const v=String(o[k]??"").replace(/"/g,'""');return /[",\n]/.test(v)?'"'+v+'"':v;}).join(","))).join("\n");
+  dl(new Blob([csv],{type:"text/csv;charset=utf-8"}),"daily-"+ymOf(dashCursor)+".csv");
 };
 $("#xlsxBtn").onclick=()=>{
-  const rows=monthRowsForExport();
-  if(!rows.length){toast("Nothing to export this month");return;}
-  const ws=XLSX.utils.json_to_sheet(rows);
-  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Daily");
-  XLSX.writeFile(wb,"daily-"+($("#dashMonth").value||todayStr().slice(0,7))+".xlsx");
+  const rows=monthRowsForExport();if(!rows.length){toast("Nothing logged this month to export");return;}
+  if(typeof XLSX==="undefined"){toast("Excel export needs an internet connection");return;}
+  const ws=XLSX.utils.json_to_sheet(rows);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Daily");
+  XLSX.writeFile(wb,"daily-"+ymOf(dashCursor)+".xlsx");toast("Downloaded daily-"+ymOf(dashCursor)+".xlsx");
 };
-function dl(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href);toast("Exported "+name);}
+function dl(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast("Downloaded "+name);}
 
 /* ---------------- settings ---------------- */
-function openSet(){$("#apiUrl").value=apiUrl;updateSetStatus();$("#setScrim").classList.add("show");}
-function updateSetStatus(){$("#setStatus").textContent=apiUrl?"Connected. Data syncs to your Google Sheet.":"Not connected — data is saved on this device only.";}
-$("#setBtn").onclick=openSet;
+function updateSetStatus(){$("#setStatus").textContent=apiUrl?"Connected. Entries sync to your Google Sheet.":"Not connected. Data stays on this device.";}
+$("#setBtn").onclick=()=>{$("#apiUrl").value=apiUrl;updateSetStatus();openScrim("#setScrim");};
 $("#setClose").onclick=()=>closeScrim("#setScrim");
 $("#setSave").onclick=async()=>{
-  apiUrl=$("#apiUrl").value.trim();localStorage.setItem(LS_API,apiUrl);updateSetStatus();
-  closeScrim("#setScrim");
-  if(apiUrl){toast("Connecting…");await pullRemote();toast("Synced");}else{setSync("off");}
+  apiUrl=$("#apiUrl").value.trim();localStorage.setItem(LS_API,apiUrl);updateSetStatus();closeScrim("#setScrim");
+  if(apiUrl){toast("Connecting to Google Sheets…");const ok=await pullRemote();toast(ok?"Synced with Google Sheets":"Couldn't reach that URL. Check it and try again.");}
+  else{setSync("off");toast("Sync turned off");}
 };
 
-/* ---------------- scrims ---------------- */
-function closeScrim(sel){$(sel).classList.remove("show");}
-document.querySelectorAll(".scrim").forEach(s=>s.addEventListener("click",e=>{if(e.target===s)s.classList.remove("show");}));
+/* ---------------- sheets ---------------- */
+function openScrim(sel){$(sel).classList.add("show");document.body.style.overflow="hidden";}
+function closeScrim(sel){$(sel).classList.remove("show");if(!$(".scrim.show"))document.body.style.overflow="";}
+$$(".scrim").forEach(s=>s.addEventListener("click",e=>{if(e.target===s)closeScrim("#"+s.id);}));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$$(".scrim.show").forEach(s=>closeScrim("#"+s.id));});
 
 /* ---------------- nav ---------------- */
 function switchView(v){
-  document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));
+  $$(".view").forEach(x=>x.classList.remove("active"));
   $("#view-"+v).classList.add("active");
-  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.view===v));
+  $$(".tab").forEach(t=>{const on=t.dataset.view===v;t.classList.toggle("active",on);t.setAttribute("aria-current",on?"page":"false");});
   if(v==="dash")renderDash();
   if(v==="cal")renderCal();
+  window.scrollTo({top:0});
 }
-document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>switchView(t.dataset.view));
+$$(".tab").forEach(t=>t.onclick=()=>switchView(t.dataset.view));
 
-/* ---------------- refresh ---------------- */
-function refreshAll(){renderDash();renderCal();}
+function refreshAll(){
+  if($("#view-dash").classList.contains("active"))renderDash();
+  if($("#view-cal").classList.contains("active"))renderCal();
+  if(selDate)renderWeek();
+}
 
 /* ---------------- init ---------------- */
-loadLocal();
-$("#logDate").value=todayStr();
-$("#dashMonth").value=todayStr().slice(0,7);
-updateSetStatus();
+loadLocal();saveLocal();
 setSync(apiUrl?"":"off");
-refreshAll();
+loadDate(todayStr());
 pullRemote();
 </script>
 </body>
